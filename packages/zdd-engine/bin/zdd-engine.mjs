@@ -9,7 +9,7 @@
 //   zdd-engine derive [--check] [--verbose]   codebase metadata from source
 //   zdd-engine render [--check]               agent index + ADR index (and the harness ADR index, when set) + blessing index + human index
 //   zdd-engine lint [--merge] [--tempstate]   deterministic store lints
-//   zdd-engine freshness [--base <ref>]       advisory semantic-map staleness nudge
+//   zdd-engine freshness [--base <ref>]       advisory feature-map staleness nudge
 //   zdd-engine tally [--since <ref|date>] [--json]  the ZDD record, counted over git history
 //   zdd-engine detect --adapters=<dir> [--root=<dir>]  which adapters in a folder fit a repo, as JSON (bootstrap asks this)
 //   zdd-engine copy-set --adapters=<dir> [--extractors=<a,b>]  what a copy of each adapter in a folder holds, as JSON (bootstrap asks this)
@@ -46,7 +46,7 @@ if (!cmd || !(cmd in COMMANDS)) {
       `  derive     generate codebase metadata (--check: verify instead of write)\n` +
       `  render     generate agent-index.md, adr-index.md, human-index.html (--check)\n` +
       `  lint       deterministic curated-store lints (--merge: the CI gate — the pattern plan fails, a malformed ZDD record warns; --tempstate: also forbid TEMPSTATE.md)\n` +
-      `  freshness  advisory semantic-map staleness report (--base <ref>)\n` +
+      `  freshness  advisory feature-map staleness report (--base <ref>)\n` +
       `  tally      the ZDD record counted over git history (--since <ref|date>, --json)\n` +
       `  detect     which adapters in a folder fit this repo, with evidence and the parts they cover (--adapters=<dir>, JSON)\n` +
       `  copy-set   what a copy of each adapter in a folder holds: its files and its SUITE (--adapters=<dir> --extractors=<a,b>, JSON)

@@ -13,8 +13,26 @@ redirect where it writes — into `zdd/`, not the upstream defaults.
 ## Step 0 — precondition check (do this first, always)
 
 This skill runs `mattpocock-skills:grilling` + `mattpocock-skills:domain-modeling`.
-Confirm they're installed before anything else. Claude Code loads skills from more
-than one place, so **check all of them — a hit in any one is enough** (the
+Confirm they're installed before anything else, **for the tool you are running
+in**: Claude Code and Codex each load their own copies, and one's say nothing
+about the other's.
+
+**In Codex**, run `node "$PLUGIN/scripts/check-pocock.mjs" --host=codex` (`$PLUGIN`
+is two directories up from this SKILL.md) and relay what it prints:
+
+- *"is not installed in Codex"* → stop, as for "Found nowhere" below, with its
+  command, `codex plugin add mattpocock-skills@zero-drift-docs`, in place of
+  the Claude Code one. Where it also names another copy, offer that as the
+  other choice, saying ZDD was not tested with it; run it only on a yes.
+- *switched off*, *another version*, or *also has a copy* → say so and ask
+  whether to fix it first or go on. Going on, run the skills of
+  `mattpocock-skills@zero-drift-docs`, by the path Codex lists for them, not a
+  same-named skill from another folder.
+- *"could not be read"* → say so, and ask whether to go on with the copy Codex
+  lists.
+- silent → continue to Step 1.
+
+**In Claude Code**, skills load from more than one place, so **check all of them — a hit in any one is enough** (the
 `domain-modeling` skill is the one that must be present; it's the writer):
 
 `<claude>` below is Claude Code's config folder: `$CLAUDE_CONFIG_DIR` when that
@@ -33,9 +51,6 @@ that is set, else `<claude>/plugins`.
 # 3. Project-scoped skill (vendored into this repo — note this one is
 #    whatever the repo's last commit put there; say so when it is the hit).
 <repo>/.claude/skills/domain-modeling/SKILL.md
-
-# 4. Codex user skill.
-~/.codex/skills/domain-modeling/SKILL.md
 ```
 
 - **Found in any location** → continue to Step 1 — except when the *only*
@@ -79,8 +94,8 @@ his 1.3) + `docs/adr/`, and ZDD's homes are different. Bootstrap writes
   must stamp the old one `Superseded [in part] by ADR-NNNN`, both directions.
 
 The authoring discipline — when a decision is ADR-worthy, and the glossary/ADR
-formats — is in [authoring.md](../authoring.md), the *same* reference `update`
-uses, so grilled docs and PR-finish docs come out identical.
+formats, **used here in place of Pocock's own format files** — is in
+[authoring.md](../authoring.md), the *same* reference `update` uses, so grilled docs and PR-finish docs come out identical.
 
 ## After
 

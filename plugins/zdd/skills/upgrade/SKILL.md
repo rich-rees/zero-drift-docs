@@ -87,7 +87,7 @@ is what loaded when this session started.
     the route for teammates whose plugin is older than 0.14.1 (their first
     session after the merge runs their old plugin, whose line names the old
     route): put it in the lock PR's description. The catalogue is one
-    per machine, shared by every repo on it, and a restart does not move it
+    per machine, shared by every repo on it, and a restart may not move it
     once another repo has set it (decision 0050). Claude Code loads a new
     plugin version only at start, so the rest of the upgrade is the new
     release's own run. **Stop here** — this run is complete when
@@ -99,7 +99,9 @@ is what loaded when this session started.
 - **A newer release exists, in Codex** (Codex reads no lock): ask **"Update
   ZDD to vX.Y.Z?"** On yes, the user updates the install from a terminal —
   `codex plugin marketplace upgrade zero-drift-docs`, then `codex plugin
-  remove zdd@zero-drift-docs` and `codex plugin add zdd@zero-drift-docs` —
+  remove zdd@zero-drift-docs` and `codex plugin add zdd@zero-drift-docs`,
+  then the same `remove` (skip it when it is not installed) and `add` for
+  `mattpocock-skills@zero-drift-docs`, which Codex does not bring with zdd —
   starts a new session, and says "upgrade ZDD" again. **Stop here.**
 - **No newer release**, or the user said no: continue at step 2 with the
   release that is running. If the repo already locks a newer release than
@@ -236,7 +238,7 @@ reproduce them), reported in ZDD's Discussions as step 5 says.
 **From the old line** (a repo pinned before 0.9; the run's notes say so):
 this upgrade also crosses 0.9, whose own changes move records (the
 data-access readers it adds, background work read per platform file).
-Run `npx -y @rich-rees/zdd@0.14.1 derive` first and show what moved as a
+Run `npx -y @rich-rees/zdd@0.15.0 derive` first and show what moved as a
 release's own change; then the first proof holds against those records,
 and what the fixes move stays apart from what 0.9 moved.
 
@@ -419,9 +421,9 @@ node "$PLUGIN/scripts/bootstrap.mjs" preflight
 Then, with the engine this plugin pins:
 
 ```
-npx -y @rich-rees/zdd@0.14.1 derive
-npx -y @rich-rees/zdd@0.14.1 render
-npx -y @rich-rees/zdd@0.14.1 lint
+npx -y @rich-rees/zdd@0.15.0 derive
+npx -y @rich-rees/zdd@0.15.0 render
+npx -y @rich-rees/zdd@0.15.0 lint
 ```
 
 Show what moved in the generated artifacts and say why, from the notes (a
@@ -519,7 +521,7 @@ category: https://github.com/rich-rees/zero-drift-docs/discussions (decision 004
   record:` it replaces is still read, as the blessings section. A squash
   merge loses the record unless the merger keeps the message; a merge
   commit keeps it.
-- **The tally.** `npx -y @rich-rees/zdd@0.14.1 tally [--since <ref|date>] [--json]` counts,
+- **The tally.** `npx -y @rich-rees/zdd@0.15.0 tally [--since <ref|date>] [--json]` counts,
   per section, how often an artifact turned, confirmed, was reused or
   stored, then names the ADRs, glossary terms and blessings in the stores
   that no record ever named.
@@ -534,8 +536,8 @@ category: https://github.com/rich-rees/zero-drift-docs/discussions (decision 004
   a header — `where:` (the code to copy or extend; required), `kind:`
   (`copy` or `extend`; required), `applies-to:` (a house rule for an app),
   `first-built-in:` (the slice it came from), `adr:`. Step 2 lists them and
-  step 3 moves them on the person's yes. The semantic map keeps its name and
-  holds the groupings and the edges.
+  step 3 moves them on the person's yes. The map holds the groupings and
+  the edges.
 - **The blessing index says where and why** on every line, house rules
   first under their app; an `extend` blessing names who uses its code,
   worked out from the metadata. `render --check` moves on the bump, in up
@@ -639,6 +641,40 @@ category: https://github.com/rich-rees/zero-drift-docs/discussions (decision 004
   possibly nothing); `derive --check`, `graph.json`, the agent index and the blessing
   index keep their bytes. Commit it in the same PR.
 
+## Upgrading to 0.15 (the feature map; Codex and Matt Pocock's skills)
+
+- **The semantic map is the feature map, and ZDD has seven artifacts**
+  (decision 0053). Words only: `zdd/map/`, the config and every page stay. The
+  plan lists each place in the team's own text that still says "semantic map".
+  Show the list once and ask whether to change them in this PR; never edit an
+  ADR for it, the seeded ADR-0001 included: it records what was decided then.
+  A listed file another tool generates is changed at its source, not by hand.
+- **"Update ZDD" offers a check before a new why-comment** (decision 0054):
+  where a small test, type or check would fail on the mistake itself, it asks;
+  a yes keeps a short comment beside the check. Nothing to do now: comments
+  already in the code are left alone.
+- **Matt Pocock's skills move to 1.3.2.** In Claude Code the lock's move brings
+  it. **If anyone uses Codex on this repo**, Codex does not (decision 0052):
+  give them these, one at a time, from a terminal, and put them in the PR's
+  description for teammates: `codex plugin marketplace upgrade
+  zero-drift-docs`; `codex plugin remove mattpocock-skills@zero-drift-docs`
+  (skip it when it is not installed); `codex plugin add
+  mattpocock-skills@zero-drift-docs`; then a new Codex session. ZDD in Codex
+  then says when that release is missing or behind, and names any older copy
+  Codex would list beside it. Never delete one for them: other tools may read
+  the same folder.
+- **The release check is quieter** (decision 0051): the line that named only
+  the machine's catalogue, while the locked release was running and both
+  plugins were right, is gone. If this repo added a note telling sessions to
+  ignore that line, offer to remove it.
+- **Glossary entries with aliases are read as terms**: the human index's
+  changed-terms highlight and `tally`. `tally`'s never-named list can grow.
+- **What moves:** `render --check` moves `agent-index.md` (one line) and
+  `human-index.html` (the reference viewer; another viewer's page may not
+  move); commit what moved in this PR. A workflow ZDD manages has its
+  freshness step renamed. No config-schema or metadata-contract change. The
+  pins move to 0.15.0.
+
 ## Upgrading to 0.14.1 (a Next.js screen reaches what its components call; the catalogue route)
 
 - **The starter library moves to 0.2.1** (npm `@rich-rees/zdd-starter-adapters`):
@@ -655,14 +691,15 @@ category: https://github.com/rich-rees/zero-drift-docs/discussions (decision 004
   `bootstrap.mjs gaps --forget=<id>`, in the same PR.
 - **The pin-move route re-points the catalogue** (decision 0050). The
   catalogue is one per machine, shared by every repo on it, and a restart
-  does not move it once another repo has set it. The session-start line,
+  may not move it once another repo has set it. The session-start line,
   `release-status` and this skill's `next:` note now name one command,
   `bootstrap.mjs move-machine`: it runs `claude plugin marketplace add
   "rich-rees/zero-drift-docs#<tag>" --scope project`, then `relock` (that
   add drops `"autoUpdate": false` from `.claude/settings.json`; relock puts
   it back and changes nothing else), then the plugin updates, and stops at
   the first step that fails; then one restart. A teammate with two ZDD
-  repos on different releases runs it each time they switch. A teammate
+  repos on different releases ran it each time they switched, until 0.15
+  (above). A teammate
   still on 0.14.0 sees 0.14.0's old route on their first session after the
   lock PR merges: the `next:` note gives the route to put in the PR's
   description for them.
@@ -741,7 +778,7 @@ category: https://github.com/rich-rees/zero-drift-docs/discussions (decision 004
 ## Upgrading to 0.13 (a store header says each key once)
 
 - **Lint now fails a header that repeats a key or mismatches a value's
-  quotes** (decision 0047), in a blessing or a semantic-map page: before,
+  quotes** (decision 0047), in a blessing or a feature-map page: before,
   ZDD silently read the last key, or stripped an odd pair of quotes. The
   regenerate's lint names each line and what ZDD read. Show each one to
   the developer and fix it on their word (which reading they meant is

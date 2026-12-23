@@ -87,6 +87,17 @@ test("move-machine runs the route in order — add at the lock, relock, each plu
   assert.match(r.out, /restart Claude Code/);
 });
 
+// 0.15.0 (decision 0051): the session-start line is silent here, and the
+// command still does the whole route when it is run.
+test("only the catalogue is elsewhere and the installs are right: move-machine still re-points it", (t) => {
+  const version = JSON.parse(readFileSync(new URL("../.claude-plugin/plugin.json", import.meta.url), "utf8")).version;
+  const m = machine(t, { catalogueRef: "v0.11.0", zdd: version, pocock: POCOCK.version, lockRef: `v${version}` });
+  const r = m.run();
+  assert.equal(r.status, 0, r.out);
+  assert.deepEqual(r.calls[0], ["plugin", "marketplace", "add", `${REPO_ID}#v${version}`, "--scope", "project"]);
+  assert.equal(m.settings().extraKnownMarketplaces["zero-drift-docs"].autoUpdate, false);
+});
+
 test("a stray user declaration is removed first; a missing install is installed", (t) => {
   const m = machine(t, { pocock: null, userDecl: "v1.3.1" });
   const r = m.run();
@@ -135,7 +146,7 @@ test("at the lock already: nothing runs, exit 0, and it says so", (t) => {
 // has no add, and so no relock step; the lock is still put right and checked
 // before any plugin step — and when there is nothing to move at all.
 test("the lock keeps auto-update off even when only a plugin moves, and when nothing does (CR-405)", (t) => {
-  for (const [name, opts, calls] of [["update", { catalogueRef: "v2.1.0", zdd: "2.0.0" }, 1], ["none", { catalogueRef: "v2.1.0", zdd: "2.1.0", pocock: POCOCK.version }, 0]]) {
+  for (const [name, opts, calls] of [["update", { catalogueRef: "v2.1.0", zdd: "2.0.0", pocock: POCOCK.version }, 1], ["none", { catalogueRef: "v2.1.0", zdd: "2.1.0", pocock: POCOCK.version }, 0]]) {
     const m = machine(t, opts);
     const s = m.settings();
     delete s.extraKnownMarketplaces["zero-drift-docs"].autoUpdate;

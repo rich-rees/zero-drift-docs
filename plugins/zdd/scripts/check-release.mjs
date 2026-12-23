@@ -17,10 +17,13 @@
 // plugins folder (~/.claude/plugins, or CLAUDE_CONFIG_DIR's — 2.2.1):
 //   - the catalogue: known_marketplaces.json → zero-drift-docs.source.ref.
 //     One downloaded catalogue per machine, shared by every repo on it.
-//     A restart moves it to a repo's lock only in some cases (0022's
-//     profile D); one another repo set at a different tag stays where it
-//     is (the 0.14.0 smoke run, twice on one machine; decision 0050,
-//     0.14.1, superseding 0022's restart), so the route
+//     A restart moves it to a repo's lock only in some cases: it stayed
+//     where another repo had set it on Claude Code 2.1.312 (decision 0050)
+//     and moved seconds after this check read it in December 2026 (0051).
+//     So a catalogue elsewhere is said only when something needs fixing:
+//     not when both installs are right and the plugin running this check is
+//     the locked release (0.15.0). `mismatches` always lists it, for
+//     `move-machine` and the upgrade. When it is said, the route
 //     re-points it with a project-scope add, which declares nothing at user
 //     scope but rewrites this repo's declaration without auto-update off —
 //     `relock` puts that back. A user (or this repo's local) declaration of
@@ -37,14 +40,15 @@
 //
 // Known limit: this sees what is INSTALLED, not what the running session
 // loaded — after the commands it still says restart, and clears next
-// session. Silent when the repo locks nothing, everything matches, or the
-// host is not Claude Code (Codex has no catalogue or installs). Exit
-// 0 always; every file is untrusted text, printed through `printable`.
+// session. Silent when the repo locks nothing, everything matches, only the
+// catalogue is elsewhere while the locked release is running, or the host is
+// not Claude Code (Codex has no catalogue or installs). Exit 0 always; every file is untrusted text, printed through `printable`.
 
 import { readFileSync, lstatSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { parseArgs, adopterRoot, pocockPin, ZDD_PLUGIN_ID, MAX_CONFIG_BYTES, MARKETPLACE, MARKETPLACE_REPO, isOurDeclaration, claudeDir, pluginsDir, userSettingsLabel } from "./lib/repo.mjs";
+import { parseArgs, adopterRoot, pocockPin, pluginVersion, ZDD_PLUGIN_ID, MAX_CONFIG_BYTES, MARKETPLACE, MARKETPLACE_REPO, isOurDeclaration, claudeDir, pluginsDir, userSettingsLabel } from "./lib/repo.mjs";
+import { codexHomeOf } from "./lib/codex.mjs";
 
 export { MARKETPLACE };
 const POCOCK_ID = `mattpocock-skills@${MARKETPLACE}`;
@@ -100,7 +104,9 @@ export function strayDeclarations(root, home) {
 // this hook file but has none of them, so there the check is silent
 // (2.2.0 CR-001). Claude Code sets CLAUDECODE in every hook and shell it
 // starts (verified on 2.1.295, even when the parent shell lacked it).
-const underClaudeCode = () => Boolean(process.env.CLAUDECODE);
+// A Codex started from a Claude Code session inherits it, so a copy of this
+// plugin that Codex installed is Codex whatever the environment says (0052).
+const underClaudeCode = () => Boolean(process.env.CLAUDECODE) && !codexHomeOf();
 
 // `lock`: the tag to check against instead of the repo's (the upgrade's
 // `next:` note, for the tag it moves to — in a plan, before the write).
@@ -141,11 +147,18 @@ export function inspect(root, home, { lock: wanted = null, host = false } = {}) 
   if (foundZdd !== expectedZdd) mismatches.push({ what: ZDD_PLUGIN_ID, expected: expectedZdd, found: foundZdd });
   if (foundPocock !== expectedPocock) mismatches.push({ what: POCOCK_ID, expected: expectedPocock, found: foundPocock });
   const strays = catalogue !== lock ? strayDeclarations(root, home) : [];
-  return { lock, catalogue, expected: { zdd: expectedZdd, pocock: expectedPocock }, found: { zdd: foundZdd, pocock: foundPocock }, strayDeclarations: strays, userSettings: userSettingsLabel(home), mismatches };
+  return { lock, running: pluginVersion(), catalogue, expected: { zdd: expectedZdd, pocock: expectedPocock }, found: { zdd: foundZdd, pocock: foundPocock }, strayDeclarations: strays, userSettings: userSettingsLabel(home), mismatches };
 }
 
+// Nothing to fix (0.15.0, decision 0051): the catalogue is the only thing off
+// the lock, and the plugin running this check IS the locked release. The
+// second half is what makes the first trustworthy: with the catalogue
+// elsewhere, the expected Pocock version is the running plugin's own pin,
+// which is the locked release's only when the two are one (CR-006).
+const onlyTheCatalogue = (r) => r.mismatches.length === 1 && r.mismatches[0].what === "catalogue" && r.running === r.expected?.zdd;
+
 export function narrate(r) {
-  if (!r.mismatches.length) return [];
+  if (!r.mismatches.length || onlyTheCatalogue(r)) return [];
   const lock = printable(r.lock);
   const said = r.mismatches
     .map((m) => {
@@ -163,7 +176,7 @@ export function narrate(r) {
     )
     .join("");
   const catalogueMoved = r.mismatches.some((m) => m.what === "catalogue");
-  const why = catalogueMoved ? ` The catalogue is one per machine, shared by every repo on it: a restart does not move it once another repo has set it, so it is re-pointed here — a repo on another release moves it again.` : "";
+  const why = catalogueMoved ? ` The catalogue is one per machine, shared by every repo on it: a restart may not move it once another repo has set it, so it is re-pointed here — a repo on another release moves it again.` : "";
   return [`ZDD release mismatch: ${said}${strayText}. Fix, from this repo's folder: ${moveCommand(r)}.${why} (Installed is not loaded: this line clears on the next session.)`];
 }
 

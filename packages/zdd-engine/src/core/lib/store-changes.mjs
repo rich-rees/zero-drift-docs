@@ -3,14 +3,17 @@
 // is a deterministic function of its string inputs so it can be unit-tested
 // (same split as lib/frontmatter.mjs).
 
-// Glossary term entries are `**Term**:` paragraphs (the same shape viz.js
-// promotes to block titles). Returns [{ term, line }] with 1-indexed lines.
+import { termOpener } from "./glossary.mjs";
+
+// Glossary term entries are `**Term**:` or `**Term** (aliases …):` paragraphs
+// (the same shapes viz.js promotes to block titles). Returns
+// [{ term, line }] with 1-indexed lines.
 export function parseGlossaryTerms(text) {
   const out = [];
   const lines = text.split("\n");
   for (let i = 0; i < lines.length; i++) {
-    const m = /^\*\*(.+?)\*\*:/.exec(lines[i]);
-    if (m) out.push({ term: m[1], line: i + 1 });
+    const t = termOpener(lines[i]);
+    if (t && t.after.startsWith(":")) out.push({ term: t.term, line: i + 1 });
   }
   return out;
 }

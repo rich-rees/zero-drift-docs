@@ -18,6 +18,8 @@
 // files): bounded work per line, no quadratic scans, and every excerpt that
 // reaches a terminal goes through `printable` (2.4.0 review CR-011/013).
 
+import { termOpener } from "./glossary.mjs";
+
 export const SECTIONS = ["glossary", "adrs", "blessings", "map", "comments"];
 export const USE_VERBS = ["turned", "confirmed", "reused"];
 export const STORE_VERB = "stored";
@@ -204,16 +206,15 @@ export function namesIn(record) {
 }
 
 // The terms a glossary defines: every `**Term**:` opener (authoring.md's
-// shape), in file order, deduped.
+// shape), with or without aliases in brackets, in file order, deduped.
 export function glossaryTerms(text) {
   const seen = new Set();
   const out = [];
-  for (const m of String(text).matchAll(/^\*\*([^*\n]+?)\*\*\s*[:—-]/gm)) {
-    const term = m[1].trim();
-    if (term && !seen.has(term)) {
-      seen.add(term);
-      out.push(term);
-    }
+  for (const line of String(text).split("\n")) {
+    const t = termOpener(line);
+    if (!t || !/^\s*[:—-]/.test(t.after) || seen.has(t.term)) continue;
+    seen.add(t.term);
+    out.push(t.term);
   }
   return out;
 }

@@ -1,10 +1,10 @@
 # Zero-Drift Docs (ZDD)
 
 A documentation architecture for repos built by **human + agent pairs**. ZDD keeps
-eight documentation artifacts *at most one unit of work behind the code* — and, with
+seven documentation artifacts *at most one unit of work behind the code* — and, with
 CI, makes drift in the machine-generated ones **un-mergeable**.
 
-> **Status: 0.14.1.** The plugin installs in Claude Code
+> **Status: 0.15.0.** The plugin installs in Claude Code
 > and in Codex from this one repo; `bootstrap` detects your stack (or grills
 > for it on a greenfield repo), proposes extractors with evidence, and *writes*
 > the opt-ins; the engine (`packages/zdd-engine`, npm `@rich-rees/zdd`) is a
@@ -43,11 +43,11 @@ session. ZDD closes that gap and nothing else.
 Documentation has two consumers with different failure modes: the **agent** (orients
 by grep-and-read, re-pays the cost every session) and the **human** (can't hold the
 system shape in their head; hand-maintained mechanism prose rots fastest). ZDD gives
-each what it needs, off **eight artifacts** — the design test for every fact:
+each what it needs, off **seven artifacts** — the design test for every fact:
 
 > **Document only what grep cannot find and code cannot say.**
 
-Five are **curated** (they can rot, so a per-PR ritual + CI watch them) and three are
+Four are **curated** (they can rot, so a per-PR ritual + CI watch them) and three are
 **generated** (rot-proof by construction, never hand-edited). The count is by
 *role*, not by file: the generated half also lands on disk as `zdd/adr-index.md`
 (the ADRs' index, rendered; a harness set has `zdd/adr-harness-index.md` too, and
@@ -55,23 +55,30 @@ only then), `zdd/blessing-index.md` (the blessings, one line
 each: the trigger question, where the code is, and why) and `zdd/graph.json`
 (the machine form of the whole generated half — schema `zdd-graph/1` — from
 which the human index is rendered). All are mandatory outputs of `render` and
-all are fenced, but they are forms of artifacts 6–8, not a ninth, tenth and
-eleventh.
+all are fenced, but they are forms of artifacts 5–7, not an eighth, ninth
+and tenth.
 
 | # | Artifact | Kind | Home |
 |---|----------|------|------|
 | 1 | Glossary — the ubiquitous language | Curated | `zdd/glossary.md` |
 | 2 | ADRs — decisions + rejected alternatives (optionally a harness set beside the application set) | Curated | `zdd/adr/` (+ `zdd/adr-harness/`) |
-| 3 | Code comments — constraints at the site | Curated | the source |
-| 4 | Semantic map — groupings and non-textual edges | Curated | `zdd/map/` |
-| 5 | Blessings — the code to copy or extend for a kind of work, and why | Curated | `zdd/blessings/` |
-| 6 | Codebase metadata — mechanical inventory | Generated | `zdd/metadata/` |
-| 7 | Agent index — feature-first orientation | Generated | `zdd/agent-index.md` |
-| 8 | Human index — hosted graph view | Generated | `zdd/human-index.html` |
+| 3 | Feature map — groupings and non-textual edges | Curated | `zdd/map/` |
+| 4 | Blessings — the code to copy or extend for a kind of work, and why | Curated | `zdd/blessings/` |
+| 5 | Codebase metadata — mechanical inventory | Generated | `zdd/metadata/` |
+| 6 | Agent index — feature-first orientation | Generated | `zdd/agent-index.md` |
+| 7 | Human index — hosted graph view | Generated | `zdd/human-index.html` |
 
-The semantic map is more than grouping that folder structure already does: it
-names the product's parts and says what belongs to each, with the links the
-code cannot show. The **blessings** sit beside it, one short file each naming
+All seven live in `zdd/`. A reason that matters at **one place** in the code
+stays there, as a comment. That is a rule ZDD follows, not an eighth artifact:
+nothing indexes or checks a comment
+([decision 0053](docs/decisions/0053-the-feature-map-and-seven-artifacts.md)),
+so "update ZDD" first offers a test, type or check where one could catch the
+mistake ([decision 0054](docs/decisions/0054-a-why-comment-is-offered-as-a-check-first.md)).
+
+The feature map (the *semantic map* before 0.15) names the product's parts:
+features mostly, with the apps, packages and third-party systems beside them.
+It is more than grouping that folder structure already does: it says what
+belongs to each part, with the links the code cannot show. The **blessings** sit beside it, one short file each naming
 **where** the code to copy or extend is and the **pattern to refuse** —
 "adding an endpoint? copy this one; never inline the auth check" — with the
 ADR that blessed it. A blessing is the developer who built a great
@@ -235,7 +242,9 @@ the other copy can win — so `bootstrap` switches `mattpocock-skills@mattpocock
 and `mattpocock-skills@claude-plugins-official` off in the repo's committed
 `.claude/settings.json` (they still work in your other repos; nothing is
 uninstalled), and `load` warns when another copy is switched on for the repo
-anyway. Taking a new Pocock release is a ZDD release.
+anyway. Codex lists every copy of a skill instead of picking one, so there
+`load` names an older copy beside the pinned release. Taking a new Pocock
+release is a ZDD release.
 
 ## Install
 
@@ -328,7 +337,7 @@ reviewable file, never one question per item.
 from [the releases page](https://github.com/rich-rees/zero-drift-docs/releases)):
 
 ```
-claude plugin marketplace add rich-rees/zero-drift-docs@v0.14.1 --scope project
+claude plugin marketplace add rich-rees/zero-drift-docs@v0.15.0 --scope project
 claude plugin install zdd@zero-drift-docs --scope project
 ```
 
@@ -346,11 +355,16 @@ old release when the repo later moves
 ```
 codex plugin marketplace add rich-rees/zero-drift-docs
 codex plugin add zdd@zero-drift-docs
+codex plugin add mattpocock-skills@zero-drift-docs
 ```
 
-Then run **`bootstrap`** in the repo. Codex has no dependency mechanism, so
-install [Matt Pocock's skills](https://github.com/mattpocock/skills) yourself,
-at the release named in `plugins/zdd/pocock.json`.
+Then run **`bootstrap`** in the repo. The last command is a step of its own
+because installing `zdd` in Codex does not bring
+[Matt Pocock's skills](https://github.com/mattpocock/skills) with it, as it
+does in Claude Code; it installs the same pinned release. `load` and the
+session start say so when it is missing or behind, and name any older copy
+Codex would list beside it (`~/.agents/skills`, for one). ZDD deletes none
+([decision 0052](docs/decisions/0052-codex-gets-the-pinned-pocock-release-by-one-command.md)).
 
 Bootstrap detects the stack, writes `zdd/`, the config, the opt-ins, ZDD's
 instructions file (and the one line in `CLAUDE.md` that loads it) and the
@@ -391,9 +405,9 @@ discard it with `git restore .claude/settings.json` — the committed file is
 the team's. If you had your own edits in that file, keep them and undo only
 the reordering.
 
-**Codex** — the same two commands as adopting (`codex plugin marketplace add
-…`, `codex plugin add zdd@zero-drift-docs`) and Matt Pocock's skills at the
-release in `plugins/zdd/pocock.json`. There is no bootstrap to run: the repo is
+**Codex** — the same three commands as adopting (`codex plugin marketplace add
+…`, then `codex plugin add` for `zdd@zero-drift-docs` and
+`mattpocock-skills@zero-drift-docs`). There is no bootstrap to run: the repo is
 already set up.
 
 ### …with CI — the real guarantee
@@ -439,7 +453,7 @@ is a choice you make. Say **"upgrade ZDD"**: it checks for a newer release and,
 on your yes, moves the repo's lock and names the commands that move this
 machine — run them, restart once, and say "upgrade ZDD" once more. Claude
 Code keeps one catalogue per machine, shared by every repo on it, and a
-restart does not move it once another repo has set it: so one command,
+restart may not move it once another repo has set it: so one command,
 `bootstrap.mjs move-machine`, re-points it with `claude plugin marketplace
 add "rich-rees/zero-drift-docs#vX.Y.Z" --scope project`, puts back the
 `"autoUpdate": false` that drops from `.claude/settings.json`, updates the
@@ -447,7 +461,10 @@ plugins, and stops at the first step that fails. A teammate still on an
 older plugin gets the route from the lock PR's description, which the
 upgrade gives you to paste. Two repos on different
 releases on one machine move it each time you switch between them; the
-session-start line names the route whenever it is elsewhere.
+session-start line names the route when it is elsewhere and something needs
+fixing (it stays silent while both installs are right and the locked release
+is the one running,
+[decision 0051](docs/decisions/0051-a-catalogue-elsewhere-is-not-said-when-the-locked-release-runs.md)).
 That second run is the new release's own: it shows every file it will change
 (config, engine pins, `zdd/instructions.md`, the lock), names any paragraph
 in your `CLAUDE.md` / `AGENTS.md` that speaks to a rule ZDD's instructions now
@@ -466,14 +483,14 @@ all. Either way, from the repo's folder, in a terminal:
    `$CLAUDE_CONFIG_DIR` when you set it) mention `zero-drift-docs`, run
    `claude plugin marketplace remove zero-drift-docs --scope user` first (a
    plain `marketplace add` once left it there, and it holds the catalogue).
-2. `claude plugin marketplace add rich-rees/zero-drift-docs@v0.14.1 --scope project`
+2. `claude plugin marketplace add rich-rees/zero-drift-docs@v0.15.0 --scope project`
    — this moves the catalogue on this machine **and** the lock in
    `.claude/settings.json`. It also rewrites that file in its own key order
    and drops `"autoUpdate": false`: `git restore .claude/settings.json`
    puts the committed file back once the PR that moves the lock has merged;
    before that, the guided run in step 4 writes the lock with it. To keep
    the committed key order instead, `git restore .claude/settings.json` and
-   set `extraKnownMarketplaces["zero-drift-docs"].source.ref` to `"v0.14.1"`
+   set `extraKnownMarketplaces["zero-drift-docs"].source.ref` to `"v0.15.0"`
    by hand: the catalogue on this machine has moved either way.
 3. `claude plugin update zdd@zero-drift-docs --scope project` and
    `claude plugin update mattpocock-skills@zero-drift-docs --scope project`.
@@ -560,6 +577,9 @@ as a yes/no, so saying no to one is a visible choice, not a fork.
 
 - [ ] Next: a second viewer; Vue / Svelte / Angular extractors on their first
       real adoption.
+- [x] **0.15.0** — the feature map (the semantic map's new name) and seven
+  artifacts; the pinned Pocock release reaches Codex; a why-comment is offered
+  as a check first; a quieter release check; aliased glossary entries read
 - [x] **0.14.1** — a Next.js screen reaches what its components call (starter
       library 0.2.1); the pin-move route re-points the machine's one
       catalogue and keeps auto-update off (decision 0050).
@@ -619,6 +639,28 @@ the numbers say
 A repo still on the old line moves its lock by hand once, then says "upgrade
 ZDD" (see Upgrading). Before 1.0 the adapter contract stays at 1 and may
 still change; 1.0.0 freezes it.
+
+- **`0.15.0` — the feature map, seven artifacts, and Codex on the pinned
+  Pocock release.** The semantic map is called the **feature map**, and ZDD
+  counts **seven artifacts**: a code comment is a rule about where a reason
+  lives, not an eighth (decision 0053). Words only: `zdd/map/`, `paths.mapDir`
+  and every page stay. "Update ZDD" offers a test, type or check before it
+  writes a new why-comment, where one would fail on the mistake (decision
+  0054). The Pocock release moves to 1.3.2, whose sub-agents start with a fresh
+  context in Codex; there, `codex plugin add mattpocock-skills@zero-drift-docs`
+  installs it, and `load` and the session start read Codex's own folders and
+  say when it is missing, off, behind, or beside an older copy (decision 0052).
+  The release check no longer prints a mismatch when only the machine's shared
+  catalogue is elsewhere, both installs are right and the locked release is
+  running (decision 0051, superseding 0050 in part). A glossary entry written
+  with aliases, `**Term** (aliases a, b): …`, is a term in the changed-terms
+  highlight, the `tally` and the human index. The starter library stays at
+  0.2.1. No config-schema or metadata-contract change. **Adopter impact:**
+  `render --check` moves on the bump in two files, `agent-index.md` (its
+  "Generated from" line) and `human-index.html` (the reference viewer; another
+  viewer's page may not move); `derive --check` moves nothing. The upgrade rewrites `zdd/instructions.md` and Codex's
+  `AGENTS.md` block, renames the freshness step in a workflow ZDD manages, and
+  lists where your own text still says "semantic map": yours to change or keep.
 
 - **`0.14.1` — a Next.js screen reaches what its components call; the
   catalogue route.** Four fixes from a repo's move to 0.14.0. The starter

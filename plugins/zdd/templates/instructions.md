@@ -1,8 +1,8 @@
 # Zero-Drift Docs (ZDD) — how this repo's documentation works
 
-This repo uses ZDD: eight documentation artifacts kept at most one unit of work
-behind the code — seven in `<BUNDLE_DIR>/`, plus code comments in the source. Spoken
-verbs carry it, and all work with any coding agent:
+This repo uses ZDD: seven documentation artifacts in `<BUNDLE_DIR>/`, kept at most one
+unit of work behind the code. A reason that matters at one place in the code is not one
+of them: it is a comment there. Spoken verbs carry ZDD, and all work with any coding agent:
 
 - **"load ZDD"** — before designing or building in an area. Read
   `<GLOSSARY>` whole, `<ADR_INDEX>` whole<HARNESS_ADR_LOAD>, and the ADRs your task
@@ -14,8 +14,8 @@ verbs carry it, and all work with any coding agent:
   why not); commit `<PATTERNS_PLAN>`: per piece, reuse this code, follow a blessing, depart
   from one and why, none applies, or a new pattern to bless. (Skill: `patterns`.)
 - **"update ZDD"** — before finishing a unit of work. Curate the artifacts the
-  change touched (glossary / ADRs / comments / map / blessings); reconcile the pattern
-  plan (mint the blessings that survived, record the rest in the commit message, delete the plan);
+  change touched (glossary / ADRs / feature map / blessings); before a new why-comment, offer a test, type or check where one would
+  catch the mistake; reconcile the pattern plan (mint the blessings that survived, record the rest in the commit message, delete the plan);
   regenerate the generated ones; answer every gap the map check names; write the
   ZDD record (below) into the commit's message; commit them with the code. Run it
   in the working session — never hand it to a subagent. (Skill: `update`.)
@@ -57,9 +57,9 @@ code comments; a ZDD record already committed gets a `ZDD record (amended):` lin
 
 **If ZDD's skills are missing** in Claude Code, the developer has not installed ZDD for this
 repo. Tell them to run, from the repo's folder: `claude plugin install mattpocock-skills@zero-drift-docs --scope project`,
-then `claude plugin install zdd@zero-drift-docs --scope project`, then restart Claude Code. ZDD's design
-interview and related skills are built on Matt Pocock's skills, so ZDD installs the one release of them
-it is tested with, and this repo switches other copies off on purpose. Setup, and joining a repo: https://github.com/rich-rees/zero-drift-docs#readme.
+then `claude plugin install zdd@zero-drift-docs --scope project`, then restart Claude Code. In Codex: `codex plugin add` for `zdd@zero-drift-docs`, then for
+`mattpocock-skills@zero-drift-docs`, then a new session. ZDD's design interview is built on Matt Pocock's skills, so it is tested with one release of them:
+in Claude Code ZDD brings it, and this repo switches other copies off on purpose; in Codex you add it, and ZDD names other copies. Setup, and joining a repo: https://github.com/rich-rees/zero-drift-docs#readme.
 
 Optional: `grill` runs a design interview that writes glossary terms and ADRs into `<BUNDLE_DIR>/` as they crystallize (needs the `mattpocock-skills` plugin; without it,
 work decisions out in plan mode and let "update ZDD" capture them). Matt Pocock's

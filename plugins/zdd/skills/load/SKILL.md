@@ -40,8 +40,12 @@ of that plugin name as **one**, silently — the other copy can win. This prints
 one line when another copy is switched on for this repo (a user or local
 settings file, a marketplace bootstrap did not know), naming both versions,
 where it is switched on, and the one-line fix (set it `false` in this repo's
-`.claude/settings.json`; never uninstall). **Relay it verbatim as the next line
-of your reply.** Silent when only ZDD's copy is on; do not mention it then.
+`.claude/settings.json`; never uninstall). In Codex, add `--host=codex`: there
+installing zdd does not bring his skills, and Codex lists every copy of a skill
+rather than one, so it prints a line when the pinned release is missing, off or
+at another version (with the `codex plugin` commands), and one naming any older
+copy beside it (decision 0052). **Relay each verbatim as the next line of your
+reply.** Silent when only ZDD's copy is on; do not mention it then.
 
 Then, the same way:
 
@@ -55,10 +59,12 @@ itself: when a PR moves the lock, this machine keeps running the old release
 until the catalogue and the install are refreshed. This prints one line when
 the catalogue, `zdd@zero-drift-docs` or `mattpocock-skills@zero-drift-docs`
 installed for this project differs from the lock, naming expected and found
+(a catalogue elsewhere on its own is not said when this plugin is the locked
+release and both installs are right: nothing needs fixing, decision 0051)
 and the one command that moves the machine, `bootstrap.mjs move-machine`:
 when the catalogue is elsewhere it runs `claude plugin marketplace add
 "rich-rees/zero-drift-docs#<lock>" --scope project` (the catalogue is one per
-machine, shared by every repo on it, and a restart does not move it once
+machine, shared by every repo on it, and a restart may not move it once
 another repo has set it — decision 0050) and `relock` (that add drops
 `"autoUpdate": false` from the repo's settings); then `claude plugin update`
 for each plugin, stopping at the first step that fails; then one restart.

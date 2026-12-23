@@ -101,3 +101,35 @@ test("ZDD-10 campaign CR-207: an absence assertion split over two lines is not a
   assert.doesNotMatch(notes, /claude\.test\.mjs:(3|6|8) /, notes);
   assert.match(notes, /docs\/agents\.md:1 still says `<!-- zdd:begin -->`/, notes);
 });
+
+test("0.15 (decision 0053): the semantic map in a team's own text is listed for the feature map, any case; an ADR and the starter library's own header line are not", (t) => {
+  const starter = "// one: metadata stays empty, the semantic map carries the whole picture, and\n";
+  const notes = sweep(t, {
+    "CLAUDE.md": "Read the Semantic Map first.\n",
+    "docs/how.md": "See the semantic-map pages.\nThe feature map is fine.\n",
+    "zdd/adr/0004-x.md": "We keep the semantic map.\n",
+    "zdd/extractors/generic/index.mjs": starter,
+    // The same words in the team's own page are the team's (CR-411).
+    "docs/stack.md": starter,
+    // A numbered record in a decisions folder ZDD does not hold (CR-419).
+    "docs/decisions/0009-the-map.md": "We keep the semantic map.\n",
+    "docs/decisions/README.md": "About the semantic map.\n",
+  });
+  assert.match(notes, /CLAUDE\.md:1 still says `Semantic Map` — since 0\.15\.0 that is the "feature map"/, notes);
+  assert.match(notes, /docs\/how\.md:1 still says `semantic-map`/, notes);
+  assert.match(notes, /docs\/stack\.md:1/, notes);
+  assert.match(notes, /docs\/decisions\/README\.md:1/, notes);
+  assert.doesNotMatch(notes, /how\.md:2|0004-x|0009-the-map|generic/, notes);
+});
+
+test("0.15 (CR-418): a workflow this run wrote is still looked at for the map's old name, in a step the team named; the older rules stay off it", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "zdd-retired-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const rel = ".github/workflows/zdd.yml";
+  mkdirSync(join(root, ".github", "workflows"), { recursive: true });
+  const ledger = new Ledger(root);
+  ledger.create(rel, "      - name: Semantic-map freshness, nightly\n      # bootstrap --upgrade\n");
+  const notes = findRetiredNames(ledger).join("\n");
+  assert.match(notes, /zdd\.yml:1 still says `Semantic-map`/, notes);
+  assert.doesNotMatch(notes, /--upgrade/, notes);
+});

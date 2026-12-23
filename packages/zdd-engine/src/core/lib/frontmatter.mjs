@@ -1,4 +1,4 @@
-// Frontmatter parser for semantic-map concepts (extracted from render.mjs for the CRLF fix). Same deliberately-minimal subset as the v1 renderer.
+// Frontmatter parser for feature-map concepts (extracted from render.mjs for the CRLF fix). Same deliberately-minimal subset as the v1 renderer.
 //
 // Input is CRLF-normalized before parsing: Windows checkouts with
 // core.autocrlf=true (the Git-for-Windows default) rewrite the committed LF

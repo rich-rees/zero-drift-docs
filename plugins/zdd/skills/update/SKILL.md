@@ -1,6 +1,6 @@
 ---
 name: update
-description: "\"update ZDD\" — the Zero-Drift Docs finish ritual. Curate the changed artifacts (glossary, ADRs, code comments, semantic map, blessings), reconcile the branch's pattern plan (mint the blessings that survived, record the rest, delete the plan), regenerate the codebase metadata and the indexes, answer every gap in the map (it does not finish while one is open) and ask the starter library what fits now, write the ZDD record (what each artifact turned, confirmed, supplied for reuse, or stored) into the commit's message, and commit everything in the PR so docs and code merge atomically. Use before finishing any unit of work (a PR is one instantiation) in a repo that uses ZDD; triggers on \"update ZDD\"."
+description: "\"update ZDD\" — the Zero-Drift Docs finish ritual. Curate the changed artifacts (glossary, ADRs, feature map, blessings) and the why-comments (offering a test, type or check first where one could enforce the rule), reconcile the branch's pattern plan (mint the blessings that survived, record the rest, delete the plan), regenerate the codebase metadata and the indexes, answer every gap in the map (it does not finish while one is open) and ask the starter library what fits now, write the ZDD record (what each artifact turned, confirmed, supplied for reuse, or stored) into the commit's message, and commit everything in the PR so docs and code merge atomically. Use before finishing any unit of work (a PR is one instantiation) in a repo that uses ZDD; triggers on \"update ZDD\"."
 ---
 
 # zdd:update — the finish ritual
@@ -21,9 +21,14 @@ Run this as the definition of done for every unit of work — the spoken form is
      tests, CI, the tracker, ZDD itself) and in the **application** set when
      it decides what the product does; ask when it is not plain. Either way it
      takes the next free number across **both** folders.
-   - **Code comments** — new non-obvious constraints, at the code site. A gotcha
-     spanning multiple sites becomes an ADR instead.
-   - **Semantic map** — feature and edge changes. **A unit of work
+   - **Why-comments** (a rule, not an artifact) — a new non-obvious constraint
+     on one place in the code. **First ask whether a small test, type or check
+     would fail on the mistake**; where one practically would, offer it to the
+     developer before writing the comment, and on a yes write it, see it fail
+     on the mistake, and keep a short comment with the reason beside it. Where
+     none would, write the comment and ask nothing ([authoring.md](../authoring.md),
+     "Code comments"). A gotcha spanning multiple sites becomes an ADR instead.
+   - **Feature map** — feature and edge changes. **A unit of work
      that adds or changes user-facing behaviour adds a feature slice or
      extends one** (`zdd/map/features/<feature>.md`): the slice claims the
      routes, tables, functions and surfaces it owns by linking them. The
@@ -47,13 +52,13 @@ Run this as the definition of done for every unit of work — the spoken form is
    for a new pattern or a copied precedent worth a blessing.
 3. **Run the deriver.** Regenerates the codebase metadata from source:
    ```
-   npx -y @rich-rees/zdd@0.14.1 derive
+   npx -y @rich-rees/zdd@0.15.0 derive
    ```
 4. **Run the renderer.** Rebuilds the graph artifact (`zdd/graph.json`), the
    agent index, the ADR index (and the harness ADR index, when the repo has
    one), the blessing index, and the human index:
    ```
-   npx -y @rich-rees/zdd@0.14.1 render
+   npx -y @rich-rees/zdd@0.15.0 render
    ```
 5. **Lint the stores.** Supersession symmetry, blessing citations, every
    blessing's trigger question, and every blessing and map-page header (a
@@ -104,7 +109,7 @@ Run this as the definition of done for every unit of work — the spoken form is
      the reason (`bootstrap.mjs unread --mark=<id> --why="…"`). Never mark
      one without asking the developer.
    ```
-   npx -y @rich-rees/zdd@0.14.1 lint
+   npx -y @rich-rees/zdd@0.15.0 lint
    ```
 6. **The map's gaps — this update does not finish while one is open**
    (decision 0049). Over the whole repo, every run, never only the diff:

@@ -1,4 +1,4 @@
-// Links out of a semantic-map concept body, and the blessings section within
+// Links out of a feature-map concept body, and the blessings section within
 // it. Shared by render (the graph's edges), lint (the blessing-citation lint)
 // and freshness (which now watches every metadata link, not just `resource:`),
 // so the three commands read a concept the same way. Extracted from render.mjs

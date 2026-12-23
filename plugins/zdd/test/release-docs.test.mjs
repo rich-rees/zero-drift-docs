@@ -78,3 +78,33 @@ test("0.14.1's release texts name the pinned library, the catalogue route and th
     assert.match(text, /warns/, `${name}: and only warns`);
   }
 });
+
+// 0.15.0: each release text names the map's new name and what stays, the
+// Codex command, the offer before a why-comment, and what moves on the bump.
+test("0.15's release texts name the feature map, the Codex command, the offered check, the quieter line and what moves", async () => {
+  const { UPGRADE_NOTES } = await import(new URL("../scripts/bootstrap.mjs", import.meta.url).href);
+  const POCOCK = JSON.parse(readFileSync(join(PLUGIN, "pocock.json"), "utf8"));
+  const skill = readFileSync(join(PLUGIN, "skills", "upgrade", "SKILL.md"), "utf8");
+  const flat = (s) => s.replace(/\s+/g, " ");
+  const notes = flat(UPGRADE_NOTES["0.15.0"]().join("\n"));
+  const section = flat(skill.slice(skill.indexOf("## Upgrading to 0.15 ("), skill.indexOf("## Upgrading to 0.14.1")));
+  const entry = flat(README.slice(README.indexOf("- **`0.15.0` —"), README.indexOf("- **`0.14.1` —")));
+  for (const [name, text] of [["UPGRADE_NOTES 0.15.0", notes], ["Upgrading to 0.15", section], ["README Versioning 0.15.0", entry]]) {
+    assert.ok(text.length > 200, `${name} is there`);
+    for (const must of ["feature map", "zdd/map/", `codex plugin add ${POCOCK.plugin}@${POCOCK.marketplace}`, "why-comment", "0051", "0052", "0053", "0054", "aliases", "agent-index.md", "human-index.html"]) assert.ok(text.includes(must), `${name} names ${must}`);
+    assert.ok(text.includes(POCOCK.version), `${name} names the pinned Pocock release`);
+  }
+});
+
+// Decision 0053: the count and the name are said the same way everywhere a
+// person or an agent first meets ZDD.
+test("ZDD has seven artifacts, in the README, both manifests, the marketplace, the instructions and the seeded ADR; none calls the map semantic", () => {
+  const read = (...p) => readFileSync(join(PLUGIN, ...p), "utf8");
+  const texts = { README: README.slice(0, README.indexOf("## What the plugin is")), claude: read(".claude-plugin", "plugin.json"), codex: read(".codex-plugin", "plugin.json"), marketplace: read("..", "..", ".claude-plugin", "marketplace.json"), instructions: read("templates", "instructions.md"), adr: read("templates", "adr-0001-adopt-zero-drift-docs.md") };
+  for (const [name, text] of Object.entries(texts)) {
+    assert.match(text, /seven (?:documentation )?artifacts/, name);
+    assert.doesNotMatch(text, /eight (?:documentation )?artifacts/, name);
+    if (name !== "README") assert.doesNotMatch(text, /semantic map/i, name);
+  }
+  assert.equal(README.match(/^\| \d \| .* \| (?:Curated|Generated) \|/gm).length, 7, "the table has seven rows");
+});

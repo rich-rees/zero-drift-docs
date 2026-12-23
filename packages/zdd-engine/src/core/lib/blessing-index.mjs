@@ -45,7 +45,7 @@ const storeOrder = (a, b) => highFirst(a, b) || byText(question(a), question(b))
 // `opts.adrHref(num)`: index-relative href of an ADR, or null if it does not
 //   exist (the citation is then printed bare; lint reports it).
 // `opts.blessingHref(id)`: index-relative href of a blessing file.
-// `opts.mapPage(id)`: { title, href } for a semantic-map page by its path
+// `opts.mapPage(id)`: { title, href } for a feature-map page by its path
 //   under the map folder, or null.
 // `opts.usersOf(blessing)`: the records using an `extend` blessing's
 //   exemplar, or null when ZDD does not know them.
@@ -127,7 +127,7 @@ function line(b, opts) {
 // with the index's cap on users. `importance` is "high" or null (normal). A missing fact is null, never guessed; `usedBy` is only on an
 // `extend` blessing with a `where` (null: unknown to ZDD).
 // `blessings`: the store as lib/blessings.mjs reads it (with `file`).
-// `opts.mapPage(id)`: { node, title } for a semantic-map page by its path
+// `opts.mapPage(id)`: { node, title } for a feature-map page by its path
 //   under the map folder, or null.
 // `opts.usersOf(blessing)`: [{ node, title }] (node: a graph node id, or
 //   null) using an `extend` blessing's exemplar, or null.

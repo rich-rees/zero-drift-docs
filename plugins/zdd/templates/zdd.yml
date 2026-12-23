@@ -24,7 +24,7 @@ on:
   workflow_dispatch:
 
 env:
-  ZDD_ENGINE: "@rich-rees/zdd@0.14.1"
+  ZDD_ENGINE: "@rich-rees/zdd@0.15.0"
 
 jobs:
   zero-drift:
@@ -67,5 +67,5 @@ jobs:
       - name: Your own adapters pass the standard suite
         run: npx -y "$ZDD_ENGINE" suite
 
-      - name: Semantic-map freshness (advisory)
+      - name: Feature-map freshness (advisory)
         run: npx -y "$ZDD_ENGINE" freshness >> "$GITHUB_STEP_SUMMARY"

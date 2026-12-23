@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// Report SEMANTIC-MAP concepts whose code is touched by a diff but whose
+// Report FEATURE-MAP concepts whose code is touched by a diff but whose
 // concept files were not updated in the same diff.
 //
 //   zdd-engine freshness [--base <ref>]
 //
-// Narrowed to the semantic map (config paths.mapDir) on purpose: the codebase
+// Narrowed to the feature map (config paths.mapDir) on purpose: the codebase
 // metadata has a BLOCKING deterministic check (`zdd-engine derive --check`) —
 // zero drift by construction — so the advisory nudge only needs to watch the
 // small curated store, where path-overlap is the best a script can see.
@@ -99,7 +99,7 @@ export function changedAgainstBase(repoRoot, requestedBase, baseBranch) {
   try {
     top = resolve(gitText(repoRoot, ["rev-parse", "--show-toplevel"]));
   } catch {
-    return { note: "No git checkout here — nothing to compare the semantic map against." };
+    return { note: "No git checkout here — nothing to compare the feature map against." };
   }
   const candidates = requestedBase ? [requestedBase] : [`origin/${baseBranch}`, baseBranch];
   let base = null;
@@ -112,12 +112,12 @@ export function changedAgainstBase(repoRoot, requestedBase, baseBranch) {
       /* next */
     }
   }
-  if (!base) return { note: `No base to diff against (tried ${candidates.join(", ")}) — nothing to compare the semantic map against.` };
+  if (!base) return { note: `No base to diff against (tried ${candidates.join(", ")}) — nothing to compare the feature map against.` };
   let raw;
   try {
     raw = gitBuf(repoRoot, ["diff", "--name-only", "-z", `${base}...HEAD`]);
   } catch {
-    return { note: `git diff ${base}...HEAD failed (unborn branch, or unrelated histories?) — nothing to compare the semantic map against.` };
+    return { note: `git diff ${base}...HEAD failed (unborn branch, or unrelated histories?) — nothing to compare the feature map against.` };
   }
   // Both sides through the OS realpath: git reports the canonical long path,
   // while the adopter root may be spelled through an 8.3 short name
@@ -197,13 +197,13 @@ export function run(args) {
   }
 
   if (stale.length === 0) {
-    console.log("### Semantic map and blessings\n\nNo semantic-map page or blessing affected by this diff, or every affected one was updated. ✅");
+    console.log("### Feature map and blessings\n\nNo feature-map page or blessing affected by this diff, or every affected one was updated. ✅");
     return;
   }
 
-  console.log("### Semantic map and blessings — possibly stale ⚠️\n");
+  console.log("### Feature map and blessings — possibly stale ⚠️\n");
   console.log(
-    "This diff touches code that the following semantic-map concepts and blessings describe — their `resource:` or `where:` path, or the source behind a metadata record they link to — without updating them. " +
+    "This diff touches code that the following feature-map concepts and blessings describe — their `resource:` or `where:` path, or the source behind a metadata record they link to — without updating them. " +
       "If the feature's edges, or the blessed code, changed, say \"update ZDD\" in this branch and commit the result. " +
       "If the change doesn't alter what the concept says, ignore this.\n",
   );

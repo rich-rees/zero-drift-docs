@@ -3,7 +3,10 @@
 **Date:** 2026-11-04 · **Status:** accepted · **Origin:** 0.14.1, from a
 repo's move from 0.11.0 to 0.14.0. Supersedes the restart in
 [0022](0022-the-pin-move-route-removes-a-stray-declaration-first.md)'s route;
-its stray-declaration step stands.
+its stray-declaration step stands. Point 1's "says so whenever it is not at
+the lock" superseded in part by
+[0051](0051-a-catalogue-elsewhere-is-not-said-when-the-locked-release-runs.md)
+(2026-12-23); the route stands.
 
 ## What happened
 

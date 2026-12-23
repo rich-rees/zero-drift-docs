@@ -170,3 +170,34 @@ test("namesIn: ADR numbers from valid lines only; a matcher is whole-word, case-
 test("glossaryTerms: every **Term**: opener, in order, deduped", () => {
   assert.deepEqual(glossaryTerms("# G\n\n**Thing**: a thing.\n\n**Audit trail** — the log.\n\n**Thing**: again.\nnot **bold** inline\n"), ["Thing", "Audit trail"]);
 });
+
+test("glossaryTerms: an entry written with aliases is a term, links and all (0.15.0)", () => {
+  assert.deepEqual(
+    glossaryTerms("**Fixed Route** (aliases fixed lane, milk round): a run.\n**Booking process** (alias template; [ADR-0092](adr/0092-x.md)): steps.\n**Hub** (alias depot) — a place.\n**Note** (an aside) with no separator\n**Open** (never closed: text\n"),
+    ["Fixed Route", "Booking process", "Hub"],
+  );
+});
+
+// The two readers of one opener, shape by shape: what the highlight takes (a
+// colon at once) and what the tally takes (spaces and a dash too).
+test("one table for both glossary readers (0.15.0)", async () => {
+  const { parseGlossaryTerms } = await import("../src/core/lib/store-changes.mjs");
+  for (const [line, highlight, tally] of [
+    ["**A**: x", 1, 1],
+    ["**A** : x", 0, 1],
+    ["**A** — x", 0, 1],
+    ["**A** (b): x", 1, 1],
+    ["**A** (b (c) d): x", 1, 1],
+    ["**A** (b `c)`: x", 0, 0],
+    ["**A** (*b*, `c`): x", 1, 1],
+    ["**A** (b) : x", 0, 1],
+    ["**A** (b) — x", 0, 1],
+    ["**A** (b):\r", 1, 1],
+    ["**A** (b", 0, 0],
+    ["**A** and **B**: x", 0, 0],
+    [" **A**: x", 0, 0],
+  ]) {
+    assert.equal(parseGlossaryTerms(line).length, highlight, `highlight: ${line}`);
+    assert.equal(glossaryTerms(line).length, tally, `tally: ${line}`);
+  }
+});
