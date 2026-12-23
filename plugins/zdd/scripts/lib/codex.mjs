@@ -11,14 +11,15 @@
 // copy beside the pinned one can be the one that runs. Read-only: every
 // remedy is said, never done. Paths and versions are printed by the callers.
 
-import { lstatSync, readFileSync, readdirSync } from "node:fs";
+import { lstatSync, opendirSync, readFileSync, statSync } from "node:fs";
 import { join, dirname, basename, resolve } from "node:path";
 import { homedir } from "node:os";
-import { PLUGIN_ROOT, MAX_CONFIG_BYTES, pocockPin } from "./repo.mjs";
+import { PLUGIN_ROOT, MAX_CONFIG_BYTES, pocockPin, compareReleases } from "./repo.mjs";
 
 // The skills `grill` runs; a copy of either is what can go stale.
 export const GRILL_SKILLS = ["domain-modeling", "grilling"];
 const MAX_SKILL_BYTES = 256 * 1024;
+const byVersion = (a, b) => compareReleases(a, b) || (a < b ? -1 : 1);
 const VERSION = /^[0-9A-Za-z][0-9A-Za-z.+-]{0,63}$/;
 
 function readText(path, cap) {
@@ -36,11 +37,43 @@ const isFile = (path) => {
     return false;
   }
 };
-const dirsIn = (path) => {
+// The entries of a folder, at most MAX_ENTRIES of them read (a session start
+// never waits on a damaged or enormous cache), sorted.
+const MAX_ENTRIES = 200;
+function entries(path) {
+  const out = [];
+  let dir;
   try {
-    return readdirSync(path, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort();
+    dir = opendirSync(path);
   } catch {
-    return [];
+    return out;
+  }
+  try {
+    for (let e; out.length < MAX_ENTRIES && (e = dir.readSync()) !== null; ) out.push(e);
+  } catch {
+    /* what was read stands */
+  } finally {
+    dir.closeSync();
+  }
+  return out.sort((a, b) => (a.name < b.name ? -1 : 1));
+}
+const dirsIn = (path) => entries(path).filter((e) => e.isDirectory()).map((e) => e.name);
+// Codex's own config.toml may be a link (a dotfiles repo), so it is followed.
+// "absent": Codex has never written one, so it has no plugins.
+function readConfigToml(path) {
+  try {
+    const st = statSync(path);
+    if (!st.isFile() || st.size > MAX_CONFIG_BYTES) return { state: "unreadable", text: "" };
+    return { state: "read", text: readFileSync(path, "utf8") };
+  } catch (e) {
+    return { state: e.code === "ENOENT" ? "absent" : "unreadable", text: "" };
+  }
+}
+const exists = (path) => {
+  try {
+    return Boolean(statSync(path));
+  } catch {
+    return false;
   }
 };
 
@@ -54,13 +87,16 @@ export function codexDir(home) {
 
 // Codex's home when this copy of the plugin is one Codex installed, else null.
 // Both hosts install to <home>/plugins/cache/<marketplace>/<plugin>/<version>;
-// only Codex's home holds a config.toml. The files say it, not the
-// environment: a Codex started from a Claude Code session inherits CLAUDECODE.
+// Codex's home holds a config.toml, and only Claude Code's plugins folder
+// holds the records it writes there (so a stray config.toml in ~/.claude is
+// not Codex). The files say it, not the environment: a Codex started from a
+// Claude Code session inherits CLAUDECODE.
 export function codexHomeOf(pluginRoot = PLUGIN_ROOT) {
   const cache = dirname(dirname(dirname(resolve(pluginRoot))));
   if (basename(cache) !== "cache" || basename(dirname(cache)) !== "plugins") return null;
   const top = dirname(dirname(cache));
-  return isFile(join(top, "config.toml")) ? top : null;
+  if (["installed_plugins.json", "known_marketplaces.json"].some((f) => exists(join(top, "plugins", f)))) return null;
+  return exists(join(top, "config.toml")) ? top : null;
 }
 
 // The `[plugins."<id>"]` tables Codex writes: id → enabled (on unless false).
@@ -88,20 +124,36 @@ function skillIn(versionDir, name) {
   return null;
 }
 
-// What Codex has of his skills. `unreadable`: its config could not be read, so
-// nothing is known of its plugins and nothing is said about them.
-export function codexPocock(root, home, dir = codexHomeOf() ?? codexDir(home)) {
+// The .md files under a skill's folder, by their path in it: what the agent is
+// told to read (`domain-modeling` sends it to two format files beside
+// SKILL.md). Two levels, bounded.
+function skillTexts(dir) {
+  const out = [];
+  const add = (sub) => {
+    for (const e of entries(join(dir, sub))) if (e.isFile() && /\.md$/i.test(e.name) && out.length < 20) out.push(join(sub, e.name));
+  };
+  add("");
+  for (const d of dirsIn(dir).slice(0, 10)) add(d);
+  return out;
+}
+
+// What Codex has of his skills. A home named by the caller wins over where
+// this plugin sits. `unreadable`: its config is there and could not be read,
+// so nothing is known of its plugins.
+export function codexPocock(root, home, dir = home || process.env.ZDD_HOME ? codexDir(home) : (codexHomeOf() ?? codexDir())) {
   const pin = pocockPin();
   const id = `${pin.plugin}@${pin.marketplace}`;
   const configPath = join(dir, "config.toml");
-  const text = readText(configPath, MAX_CONFIG_BYTES);
-  const unreadable = text === null;
-  const plugins = unreadable ? new Map() : codexPlugins(text);
-  // The installed version of one plugin id: the pinned one when it is there.
+  const { state, text } = readConfigToml(configPath);
+  const unreadable = state === "unreadable";
+  const plugins = codexPlugins(text);
+  // The installed version of one plugin id. `codex plugin add` replaces the
+  // folder, so there is one; should there be more, the pinned one, else the
+  // newest.
   const installed = (pluginId) => {
     const at = pluginId.lastIndexOf("@");
     const base = join(dir, "plugins", "cache", pluginId.slice(at + 1), pluginId.slice(0, at));
-    const versions = dirsIn(base).filter((v) => VERSION.test(v) && skillIn(join(base, v), GRILL_SKILLS[0]));
+    const versions = dirsIn(base).filter((v) => VERSION.test(v) && skillIn(join(base, v), GRILL_SKILLS[0])).sort(byVersion);
     const version = versions.includes(pin.version) ? pin.version : (versions.at(-1) ?? null);
     return { version, dir: version === null ? null : join(base, version) };
   };
@@ -112,20 +164,23 @@ export function codexPocock(root, home, dir = codexHomeOf() ?? codexDir(home)) {
     .map(([p]) => ({ id: p, version: installed(p).version }))
     .sort((a, b) => (a.id < b.id ? -1 : 1));
 
-  // A plain copy with the pinned release's own text is no trouble; compared
-  // only when the pinned release is here to compare with.
-  const same = (path, name) => {
-    if (mine.version !== pin.version) return false;
-    const pinned = skillIn(mine.dir, name);
-    const [a, b] = [readText(path, MAX_SKILL_BYTES), pinned && readText(pinned, MAX_SKILL_BYTES)];
-    return a !== null && typeof b === "string" && a.replace(/\r\n/g, "\n") === b.replace(/\r\n/g, "\n");
+  // A plain copy with the pinned release's own text, every file of it, is no
+  // trouble; compared only when the pinned release is here to compare with.
+  const plain = (path) => readText(path, MAX_SKILL_BYTES)?.replace(/\r\n/g, "\n") ?? null;
+  const same = (folder, name) => {
+    const pinned = mine.version === pin.version ? skillIn(mine.dir, name) : null;
+    if (!pinned) return false;
+    return skillTexts(dirname(pinned)).every((f) => {
+      const text = plain(join(dirname(pinned), f));
+      return text !== null && text === plain(join(folder, name, f));
+    });
   };
   const userHome = home || process.env.ZDD_HOME || homedir();
   const folders = [join(userHome, ".agents", "skills"), join(root, ".agents", "skills"), join(dir, "skills")];
   const copies = [];
   for (const folder of new Set(folders)) {
     const names = GRILL_SKILLS.filter((n) => isFile(join(folder, n, "SKILL.md")));
-    const differ = names.filter((n) => !same(join(folder, n, "SKILL.md"), n));
+    const differ = names.filter((n) => !same(folder, n));
     if (names.length) copies.push({ folder, names, differ });
   }
   return {

@@ -177,3 +177,27 @@ test("glossaryTerms: an entry written with aliases is a term, links and all (0.1
     ["Fixed Route", "Booking process", "Hub"],
   );
 });
+
+// The two readers of one opener, shape by shape: what the highlight takes (a
+// colon at once) and what the tally takes (spaces and a dash too).
+test("one table for both glossary readers (0.15.0)", async () => {
+  const { parseGlossaryTerms } = await import("../src/core/lib/store-changes.mjs");
+  for (const [line, highlight, tally] of [
+    ["**A**: x", 1, 1],
+    ["**A** : x", 0, 1],
+    ["**A** — x", 0, 1],
+    ["**A** (b): x", 1, 1],
+    ["**A** (b (c) d): x", 1, 1],
+    ["**A** (b `c)`: x", 0, 0],
+    ["**A** (*b*, `c`): x", 1, 1],
+    ["**A** (b) : x", 0, 1],
+    ["**A** (b) — x", 0, 1],
+    ["**A** (b):\r", 1, 1],
+    ["**A** (b", 0, 0],
+    ["**A** and **B**: x", 0, 0],
+    [" **A**: x", 0, 0],
+  ]) {
+    assert.equal(parseGlossaryTerms(line).length, highlight, `highlight: ${line}`);
+    assert.equal(glossaryTerms(line).length, tally, `tally: ${line}`);
+  }
+});

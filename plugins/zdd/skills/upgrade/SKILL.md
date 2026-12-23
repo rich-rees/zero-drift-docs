@@ -87,7 +87,7 @@ is what loaded when this session started.
     the route for teammates whose plugin is older than 0.14.1 (their first
     session after the merge runs their old plugin, whose line names the old
     route): put it in the lock PR's description. The catalogue is one
-    per machine, shared by every repo on it, and a restart does not move it
+    per machine, shared by every repo on it, and a restart may not move it
     once another repo has set it (decision 0050). Claude Code loads a new
     plugin version only at start, so the rest of the upgrade is the new
     release's own run. **Stop here** — this run is complete when
@@ -648,6 +648,7 @@ category: https://github.com/rich-rees/zero-drift-docs/discussions (decision 004
   plan lists each place in the team's own text that still says "semantic map".
   Show the list once and ask whether to change them in this PR; never edit an
   ADR for it, the seeded ADR-0001 included: it records what was decided then.
+  A listed file another tool generates is changed at its source, not by hand.
 - **"Update ZDD" offers a check before a new why-comment** (decision 0054):
   where a small test, type or check would fail on the mistake itself, it asks;
   a yes keeps a short comment beside the check. Nothing to do now: comments
@@ -669,7 +670,8 @@ category: https://github.com/rich-rees/zero-drift-docs/discussions (decision 004
 - **Glossary entries with aliases are read as terms**: the human index's
   changed-terms highlight and `tally`. `tally`'s never-named list can grow.
 - **What moves:** `render --check` moves `agent-index.md` (one line) and
-  `human-index.html`; commit both in this PR. A workflow ZDD manages has its
+  `human-index.html` (the reference viewer; another viewer's page may not
+  move); commit what moved in this PR. A workflow ZDD manages has its
   freshness step renamed. No config-schema or metadata-contract change. The
   pins move to 0.15.0.
 

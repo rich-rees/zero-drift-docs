@@ -2802,7 +2802,7 @@ export const UPGRADE_NOTES = {
     "0.14.1: the retired-names sweep no longer lists a line naming @rich-rees/zdd-engine beside @rich-rees/zdd, or the extractor scaffold's own text in a local adapter; a test scaffolded from now on writes the release pin key into its scratch config",
   ],
   "0.15.0": () => [
-    '0.15 calls the semantic map the "feature map" and counts seven artifacts (decision 0053): a code comment is a rule about where a reason lives, not an artifact. Words only: zdd/map/, every config key and every page stay. Your own text that still says "semantic map" is listed below, yours to change or keep; nothing reads it. On the bump, render --check moves agent-index.md (its "Generated from" line) and human-index.html (the viewer); derive --check moves nothing',
+    '0.15 calls the semantic map the "feature map" and counts seven artifacts (decision 0053): a code comment is a rule about where a reason lives, not an artifact. Words only: zdd/map/, every config key and every page stay. Your own text that still says "semantic map" is listed below, yours to change or keep; nothing reads it. On the bump, render --check moves agent-index.md (its "Generated from" line) and human-index.html (the reference viewer; another viewer\'s page may not move); derive --check moves nothing',
     '0.15 changes ZDD\'s instructions (zdd/instructions.md, rewritten by this upgrade): before "update ZDD" writes a new why-comment it offers a test, type or check, where one would fail on the mistake itself (decision 0054); a yes keeps a short comment beside it, a no writes the comment as before. Comments already in the code are left alone',
     `0.15 takes Matt Pocock's skills to ${pocockPin().version}. Claude Code gets it with ZDD. Codex does not: each person who uses Codex on this repo runs, from a terminal, \`codex plugin marketplace upgrade zero-drift-docs\`, then \`codex plugin remove mattpocock-skills@zero-drift-docs\` if they have it, then \`codex plugin add mattpocock-skills@zero-drift-docs\` (decision 0052). ZDD now says so in Codex when it is missing or behind, and names an older copy beside it; it deletes none`,
     "0.15 stops the session-start line that named only the machine's catalogue while the locked release was running and both plugins were right (decision 0051): nothing needed fixing. `move-machine` still re-points it. A repo on this machine that stays on an older release can still print it",
@@ -2858,7 +2858,7 @@ export const INSTRUCTION_RULES = [
   { id: "generated", since: oldLine("2.4.1"), match: /hand-edit|\bzdd\/(?:metadata|graph\.json|agent-index\.md|adr-index\.md|blessing-index\.md|human-index\.html)\b|\bzdd\/agent-index\/|generated artifacts?\b/i, says: "the generated artifacts (zdd/metadata/, graph.json, the agent index and its area folder when it has two levels, the ADR and blessing indexes, the human index) and zdd/instructions.md are never hand-edited" },
   { id: "merge", since: oldLine("2.4.1"), match: /(?:merge|rebase)[^.\n]*\b(?:deriv|render|regenerat|generated|conflict)|\b(?:conflict|generated)[^.\n]*\b(?:merge|rebase)/i, says: "a merge conflict in a generated file is never resolved by hand nor by checking out a side: with the merge open, derive then render (they overwrite it), git add, commit the merge, then render once more and commit (the changed-on-this-branch section reads the merge-base); on a rebase, at each stop derive, render, git add, git rebase --continue, then render once more at the end and commit" },
   { id: "renumber", since: oldLine("2.4.1"), match: /\bduplicate ADR number\b|\brenumber\b|\btwo ADRs (?:with|sharing) (?:one|a|the same) number\b/i, says: "two ADRs with one number fail lint: the first to merge keeps it; the later branch takes the next free number, renames its file, and rewrites every citation (supersession stamps, glossary and map links, code comments; a ZDD record already committed gets an amended record line), then regenerates" },
-  { id: "install", since: "0.15.0", match: /plugin (?:install|update) (?:zdd|mattpocock-skills)|skills are missing|zdd@zero-drift-docs|mattpocock-skills@/i, says: "if ZDD's skills are missing: from the repo's folder, claude plugin install mattpocock-skills@zero-drift-docs --scope project, then claude plugin install zdd@zero-drift-docs --scope project, then restart (in Codex: codex plugin add zdd@zero-drift-docs, codex plugin add mattpocock-skills@zero-drift-docs, then a new session); this repo switches other copies of Matt Pocock's skills off on purpose" },
+  { id: "install", since: "0.15.0", match: /plugin (?:install|update) (?:zdd|mattpocock-skills)|skills are missing|zdd@zero-drift-docs|mattpocock-skills@/i, says: "if ZDD's skills are missing: from the repo's folder, claude plugin install mattpocock-skills@zero-drift-docs --scope project, then claude plugin install zdd@zero-drift-docs --scope project, then restart (in Codex: codex plugin add zdd@zero-drift-docs, codex plugin add mattpocock-skills@zero-drift-docs, then a new session); in Claude Code this repo switches other copies of Matt Pocock's skills off on purpose" },
   { id: "grill", since: oldLine("2.3.0"), match: /\bgrill\b/i, says: "grill is optional: a design interview that writes glossary terms and ADRs as they crystallize; without Matt Pocock's skills, plan mode plus \"update ZDD\"" },
   { id: "findings", since: "0.14.0", match: /zero-drift-docs\/(?:issues|discussions)|\bZDD defect\b/i, says: "a ZDD defect is explained to the developer in plain words, with a ready-written report offered for ZDD's Discussions (Bug reports); ZDD's repo has no Issues; a wrong record from the repo's own adapters (in localExtractorDir) is no ZDD defect: it is fixed in the repo, through the extractor skill" },
   { id: "blessings", since: "0.15.0", match: /\bblessings?\b/i, says: "blessings live in zdd/blessings/, one file each with where: and kind: in its header, never on a feature-map page; the map holds the groupings and edges; extending an extend blessing's code means retesting what uses it" },
@@ -3068,8 +3068,10 @@ export const RETIRED_NAMES = [
   { since: "0.9.0", find: /@rich-rees\/zdd-engine\b/g, now: "the engine's package from 0.9, `@rich-rees/zdd` (decision 0042: a new line, numbered from 0.9.0)", skip: [".github/workflows/zdd.yml", ".githooks/pre-push"], unless: /@rich-rees\/zdd(?![-\w])/, scaffold: true },
   { since: "0.9.0", find: /\bextractorOptions\.jobs\b|\bmetadata\/job\//g, now: "the background-* readers and `metadata/background-task/` (0.9, decision 0038)" },
   // Words, not a name anything reads: listed for the team to change or keep.
-  // The starter library's `generic` says it in its own header comment.
-  { since: "0.15.0", find: /\bsemantic[- ]maps?\b/gi, now: 'the "feature map" (decision 0053: the same pages in the same folder; only the name moved, and nothing reads it)', unless: /metadata stays empty, the semantic map carries/ },
+  // The starter library's `generic` says it in its own header comment, in its
+  // own file only. `written`: also looked for in a file this run wrote, whose
+  // other lines are the team's (a workflow step they named themselves).
+  { since: "0.15.0", find: /\bsemantic[- ]maps?\b/gi, now: 'the "feature map" (decision 0053: the same pages in the same folder; only the name moved, and nothing reads it)', written: true, unlessIn: { path: /(^|\/)generic\/index\.mjs$/, line: /metadata stays empty, the semantic map carries/ } },
 ];
 // The extractor scaffold's own lines, one pattern each, a placeholder
 // matching anything: what a `scaffold: true` rule never lists. Read once.
@@ -3174,6 +3176,8 @@ const generatedArtifacts = (paths) => ({ files: GENERATED_KEYS.filter((k) => k !
 // An accepted ADR is history, never edited into a new truth, so a retired
 // name in one is never the team's to fix (ZDD-10: on both adopters most of
 // the sweep's lines were ADRs, burying the code that broke).
+// So is a numbered record in a folder of decisions ZDD was never told about.
+const DECISION_FILE = /(^|\/)(?:adrs?|decisions?|decision-records?)\/(?:[^/]+\/)*\d{3,4}[-_][^/]*\.md$/i;
 export function findRetiredNames(ledger, { oldEngine = null, oldLock = null, metadataRel = "zdd/metadata", generated = generatedArtifacts(artifactPaths({})), adrDirs = ["zdd/adr"] } = {}) {
   const rules = [...RETIRED_NAMES];
   if (oldLock && /^v\d+\.\d+\.\d+$/.test(oldLock) && oldLock !== `v${oldEngine}`) {
@@ -3187,9 +3191,10 @@ export function findRetiredNames(ledger, { oldEngine = null, oldLock = null, met
   const list = sweepList(ledger, metadataRel);
   for (const rel of list.files) {
     if (hits.length > MAX_RETIRED_NOTES) break;
-    if (written.has(rel) || rel.endsWith(`/${INSTRUCTIONS_NAME}`) || rel === INSTRUCTIONS_NAME) continue;
+    const ours = written.has(rel);
+    if (rel.endsWith(`/${INSTRUCTIONS_NAME}`) || rel === INSTRUCTIONS_NAME) continue;
     if (generated.files.includes(rel) || generated.dirs.some((g) => rel.startsWith(`${g}/`))) continue;
-    if (adrDirs.some((d) => rel.startsWith(`${d}/`))) continue;
+    if (adrDirs.some((d) => rel.startsWith(`${d}/`)) || DECISION_FILE.test(rel)) continue;
     let st;
     try {
       st = lstatSync(ledger.abs(rel));
@@ -3205,11 +3210,11 @@ export function findRetiredNames(ledger, { oldEngine = null, oldLock = null, met
     }
     const lines = text.split(/\r?\n/);
     for (const r of rules) {
-      if (r.skip?.includes(rel) || (r.fileMust && !r.fileMust.test(text))) continue;
+      if ((ours && !r.written) || r.skip?.includes(rel) || (r.fileMust && !r.fileMust.test(text))) continue;
       lines.forEach((line, i) => {
         r.find.lastIndex = 0;
         const m = r.find.exec(line);
-        if (m && !r.unless?.test(line) && !(r.scaffold && isScaffoldLine(line)) && !(i > 0 && r.unlessAbove?.test(lines.slice(Math.max(0, i - 3), i).join(" ")))) hits.push(`${rel}:${i + 1} still says \`${m[0]}\` — since ${r.since} that is ${r.now}`);
+        if (m && !r.unless?.test(line) && !(r.unlessIn?.path.test(rel) && r.unlessIn.line.test(line)) && !(r.scaffold && isScaffoldLine(line)) && !(i > 0 && r.unlessAbove?.test(lines.slice(Math.max(0, i - 3), i).join(" ")))) hits.push(`${rel}:${i + 1} still says \`${m[0]}\` — since ${r.since} that is ${r.now}`);
       });
     }
   }
@@ -4632,7 +4637,7 @@ export function narrateReleaseStatus(s) {
   if (s.lockBehind || !s.lock) {
     line += s.ready
       ? ` this session already runs the newest release and the catalogue is there too: move the lock with \`upgrade --to=${s.newest}\` and go straight on to step 2 in this session — no restart`
-      : ` moving the lock: \`upgrade --to=${s.newest}\` writes it and names \`bootstrap.mjs move-machine\`, which moves this machine — the catalogue re-pointed by a project-scope marketplace add (it is one per machine, and a restart does not move it once another repo has set it), auto-update off put back, the plugin updates — then one restart`;
+      : ` moving the lock: \`upgrade --to=${s.newest}\` writes it and names \`bootstrap.mjs move-machine\`, which moves this machine — the catalogue re-pointed by a project-scope marketplace add (it is one per machine, and a restart may not move it once another repo has set it), auto-update off put back, the plugin updates — then one restart`;
   }
   return line;
 }

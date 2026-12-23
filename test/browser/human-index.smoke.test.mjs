@@ -79,7 +79,7 @@ before(() => {
       "---\nwhere: src/app/page.tsx\nkind: copy\nimportance: high\n---\n\nShowing a thing? Copy the page because x.\n")),
     // Entries with aliases before the colon (0.15.0), one holding a link.
     aliases: renderFixture((repo) => writeFileSync(join(repo, "zdd", "glossary.md"),
-      "# Glossary\n\n**Thing**: an item.\n\n**Fixed Route** (aliases fixed lane, milk round): one journey.\n\n**Booking process** (alias template; [ADR-0002](adr/0002-things-replace-widgets.md)): the steps.\n\n**Aside** (not an entry) and so on.\n")),
+      "# Glossary\n\n**Thing**: an item.\n\n**Fixed Route** (aliases fixed lane, milk round): one journey.\n\n**Booking process** (alias template; [ADR-0002](adr/0002-things-replace-widgets.md)): the steps.\n\n**Aside** (not an entry) and so on.\n\n**Hub** (alias *depot* (the old word), `RC`): a place.\n\n**Wrapped** (alias one,\ntwo): not an entry, as the engine reads it.\n")),
     empty: renderFixture((repo) => {
       const dir = join(repo, "zdd", "blessings");
       for (const f of readdirSync(dir)) rmSync(join(dir, f));
@@ -233,7 +233,7 @@ smoke("a glossary entry with aliases is a block title like any other, its aliase
   await open(urls.aliases);
   await page.click("#btn-glossary");
   await expectDocs("Glossary", null);
-  assert.deepEqual(await page.$$eval("#docs-body strong.term", (els) => els.map((e) => e.textContent)), ["Thing", "Fixed Route", "Booking process"]);
+  assert.deepEqual(await page.$$eval("#docs-body strong.term", (els) => els.map((e) => e.textContent)), ["Thing", "Fixed Route", "Booking process", "Hub"]);
   const text = await page.$$eval("#docs-body p", (els) => els.map((e) => e.textContent));
   assert.ok(text.includes("Fixed Route (aliases fixed lane, milk round) one journey."), JSON.stringify(text));
   assert.ok(text.includes("Booking process (alias template; ADR-0002) the steps."), JSON.stringify(text));

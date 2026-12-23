@@ -29,11 +29,14 @@ On codex-cli 0.145.0, in throwaway profiles:
    plugin cache, `~/.agents/skills`, the repo's `.agents/skills`, and
    `<codex home>/skills`. It says when the pinned release is missing, switched
    off or at another version, and names any other copy of the two skills
-   `grill` runs whose text differs from the pinned release's.
+   `grill` runs whose files differ from the pinned release's. A `config.toml`
+   it cannot read is said, never taken for "all is well".
 3. **Which tool is asking is read from where the plugin is installed.** Both
    tools install to `<home>/plugins/cache/<marketplace>/<plugin>/<version>`;
-   only Codex's home holds a `config.toml`. `CLAUDECODE` does not settle it: a
-   Codex started from a Claude Code session inherits it. `--host=codex` asks
+   Codex's home holds a `config.toml`, and only Claude Code's `plugins/` holds
+   `installed_plugins.json`. `CLAUDECODE` does not settle it: a Codex started
+   from a Claude Code session inherits it. The release check, which is Claude
+   Code's, is silent in a copy Codex installed for the same reason. `--host=codex` asks
    from anywhere else.
 4. **Nothing is deleted or switched off.** Other tools read
    `~/.agents/skills`, and Codex has no per-repo switch as Claude Code has, so

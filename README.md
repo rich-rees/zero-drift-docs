@@ -453,7 +453,7 @@ is a choice you make. Say **"upgrade ZDD"**: it checks for a newer release and,
 on your yes, moves the repo's lock and names the commands that move this
 machine — run them, restart once, and say "upgrade ZDD" once more. Claude
 Code keeps one catalogue per machine, shared by every repo on it, and a
-restart does not move it once another repo has set it: so one command,
+restart may not move it once another repo has set it: so one command,
 `bootstrap.mjs move-machine`, re-points it with `claude plugin marketplace
 add "rich-rees/zero-drift-docs#vX.Y.Z" --scope project`, puts back the
 `"autoUpdate": false` that drops from `.claude/settings.json`, updates the
@@ -461,7 +461,10 @@ plugins, and stops at the first step that fails. A teammate still on an
 older plugin gets the route from the lock PR's description, which the
 upgrade gives you to paste. Two repos on different
 releases on one machine move it each time you switch between them; the
-session-start line names the route whenever it is elsewhere.
+session-start line names the route when it is elsewhere and something needs
+fixing (it stays silent while both installs are right and the locked release
+is the one running,
+[decision 0051](docs/decisions/0051-a-catalogue-elsewhere-is-not-said-when-the-locked-release-runs.md)).
 That second run is the new release's own: it shows every file it will change
 (config, engine pins, `zdd/instructions.md`, the lock), names any paragraph
 in your `CLAUDE.md` / `AGENTS.md` that speaks to a rule ZDD's instructions now
@@ -654,8 +657,8 @@ still change; 1.0.0 freezes it.
   highlight, the `tally` and the human index. The starter library stays at
   0.2.1. No config-schema or metadata-contract change. **Adopter impact:**
   `render --check` moves on the bump in two files, `agent-index.md` (its
-  "Generated from" line) and `human-index.html` (the viewer); `derive --check`
-  moves nothing. The upgrade rewrites `zdd/instructions.md` and Codex's
+  "Generated from" line) and `human-index.html` (the reference viewer; another
+  viewer's page may not move); `derive --check` moves nothing. The upgrade rewrites `zdd/instructions.md` and Codex's
   `AGENTS.md` block, renames the freshness step in a workflow ZDD manages, and
   lists where your own text still says "semantic map": yours to change or keep.
 

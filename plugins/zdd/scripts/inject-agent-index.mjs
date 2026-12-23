@@ -57,8 +57,22 @@ try {
       /* advisory */
     }
   };
+  // Another mattpocock-skills copy switched on for this repo loads INSTEAD of
+  // the one ZDD pins (1.3.1, decision 0014) — say so where the session
+  // starts, the same line `load`'s step 0 prints. In Codex, the pinned release
+  // missing there, or an older copy beside it (decision 0052). Said whether or
+  // not the auto-load is on, and always after the index, which stands.
+  const pocockNotice = () => {
+    try {
+      const lines = pocockLines(root);
+      if (lines.length) process.stdout.write(lines.join("\n") + "\n");
+    } catch {
+      /* advisory */
+    }
+  };
   const { state, config } = readConfig(root);
   if (state !== "valid" || config.hooks?.autoLoad === false) {
+    if (state === "valid") pocockNotice();
     await starterNotice();
     process.exit(0);
   }
@@ -66,6 +80,7 @@ try {
   const rel = artifactPaths(config, { lenient: true }).agentIndex;
   const read = readInside(root, rel, MAX_INDEX_BYTES, "paths.agentIndex", { truncate: true });
   if (read === null) {
+    pocockNotice();
     await starterNotice();
     process.exit(0);
   }
@@ -85,17 +100,7 @@ try {
       "docs over the code. Before finishing a unit of work, say \"update ZDD\" (the `update` " +
       "skill).\n",
   );
-  // Another mattpocock-skills copy switched on for this repo loads INSTEAD of
-  // the one ZDD pins (1.3.1, decision 0014) — say so where the session
-  // starts, the same line `load`'s step 0 prints. In Codex, the pinned release
-  // missing there, or an older copy beside it (decision 0052). Advisory: any error here is
-  // swallowed and the index above stands.
-  try {
-    const lines = pocockLines(root);
-    if (lines.length) process.stdout.write(lines.join("\n") + "\n");
-  } catch {
-    /* advisory */
-  }
+  pocockNotice();
   await starterNotice();
 } catch {
   process.exitCode = 0;

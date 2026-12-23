@@ -65,7 +65,12 @@ test("not installed: one line with the one command; Claude Code's own copy never
 test("a table in the config with no installed files is not installed; one switched off, or at another version, says so", (t) => {
   assert.match(machine(t, { plugins: { [OURS]: {} } }).check(), /is not installed in Codex/);
   const off = machine(t, { plugins: { [OURS]: { version: POCOCK.version, enabled: false } } }).check();
-  assert.match(off, /is switched off in .*config\.toml — set enabled = true/);
+  assert.match(off, /is switched off in .*config\.toml\. Fix/);
+  assert.ok(off.includes(ADD) && !off.includes("plugin remove"), off);
+  // Off AND old is one line with one route (CR-410).
+  const both = machine(t, { plugins: { [OURS]: { version: "1.0.0", enabled: false } } }).check();
+  assert.equal(both.trimEnd().split("\n").length, 1, both);
+  assert.ok(both.includes("1.0.0, switched off") && both.includes("marketplace upgrade") && both.includes(ADD), both);
   const old = machine(t, { plugins: { [OURS]: { version: "1.0.0" } } }).check();
   assert.ok(old.includes(`Codex has ${OURS} 1.0.0`) && old.includes(`tested with ${POCOCK.version}`), old);
   const order = ["codex plugin marketplace upgrade zero-drift-docs", `codex plugin remove ${OURS}`, ADD].map((c) => old.indexOf(c));
@@ -95,8 +100,13 @@ test("another marketplace's copy switched on is named with its command; switched
   assert.equal(machine(t, { plugins: { ...pinned, [other]: { version: "1.2.3", enabled: false } } }).check(), "");
 });
 
-test("a config that cannot be read says nothing about plugins; --json carries what was found", (t) => {
-  assert.equal(machine(t, { config: false }).check(), "");
+test("no config is no plugins; one that cannot be read is said, never silence (CR-414); --json carries what was found", (t) => {
+  assert.match(machine(t, { config: false }).check(), /is not installed in Codex/);
+  const m = machine(t, { config: false });
+  mkdirSync(join(m.codex, "config.toml"));
+  assert.match(m.check(), /^ZDD: .*config\.toml could not be read .* is unknown\. Check with: codex plugin list\n$/);
+  const big = machine(t, { config: `# ${"x".repeat(1024 * 1024)}\n` });
+  assert.match(big.check(), /could not be read/);
   const j = JSON.parse(machine(t, { plugins: pinned }).check("--json"));
   assert.equal(j.host, "codex");
   assert.deepEqual(j.pinned, { id: OURS, name: POCOCK.plugin, version: POCOCK.version, found: POCOCK.version, enabled: true });
@@ -139,4 +149,72 @@ test("detect --host=codex answers from Codex, and bootstrap gives the command wh
     assert.equal(r.status, 0, r.stderr);
     assert.equal(JSON.parse(r.stdout).notes.some((n) => n.includes(ADD)), codex);
   }
+});
+
+test("a named home wins over where the plugin sits; the newest of several versions is by number, not by letter (CR-408, CR-409)", (t) => {
+  const here = machine(t);
+  const at = join(here.codex, "plugins", "cache", "zero-drift-docs", "zdd", "9.9.9");
+  cpSync(PLUGIN, at, { recursive: true, filter: (p) => !/[\\/]test([\\/]|$)/.test(p.slice(PLUGIN.length)) });
+  const other = machine(t, { plugins: pinned });
+  const script = join(at, "scripts", "check-pocock.mjs");
+  assert.equal(here.run(script, [`--home=${other.home}`]), "", "--home");
+  assert.equal(here.run(script, [], { ZDD_HOME: other.home }), "", "ZDD_HOME");
+  const two = machine(t, { plugins: { [OURS]: { version: "1.10.0" } } });
+  two.skill(join(two.codex, "plugins", "cache", POCOCK.marketplace, POCOCK.plugin, "1.9.0", "skills", "engineering"), "domain-modeling", "x");
+  assert.match(two.check(), /Codex has \S+ 1\.10\.0,/);
+});
+
+test("a stray config.toml in Claude Code's home does not make it Codex (CR-412)", (t) => {
+  const m = machine(t);
+  const claude = join(m.home, ".claude");
+  const at = join(claude, "plugins", "cache", "zero-drift-docs", "zdd", "9.9.9");
+  mkdirSync(at, { recursive: true });
+  writeFileSync(join(claude, "config.toml"), "");
+  writeFileSync(join(claude, "plugins", "installed_plugins.json"), "{}");
+  assert.equal(codexHomeOf(at), null);
+});
+
+test("a copy whose SKILL.md is the pinned one but whose format file is not is still another copy (CR-415)", (t) => {
+  const m = machine(t, { plugins: pinned });
+  const own = join(m.codex, "plugins", "cache", POCOCK.marketplace, POCOCK.plugin, POCOCK.version, "skills", "engineering", "domain-modeling");
+  writeFileSync(join(own, "ADR-FORMAT.md"), "new\n");
+  const folder = join(m.home, ".agents", "skills");
+  m.skill(folder, "domain-modeling", `domain-modeling ${POCOCK.version}\n`);
+  assert.match(m.check(), /domain-modeling in /, "the file is missing there");
+  writeFileSync(join(folder, "domain-modeling", "ADR-FORMAT.md"), "old\n");
+  assert.match(m.check(), /domain-modeling in /);
+  writeFileSync(join(folder, "domain-modeling", "ADR-FORMAT.md"), "new\r\n");
+  assert.equal(m.check(), "");
+});
+
+test("a folder with thousands of entries is read up to a cap, and a name that reorders text is printed plain (CR-413, CR-416)", async (t) => {
+  const { narrateCodex } = await import(new URL("../scripts/check-pocock.mjs", import.meta.url).href);
+  const m = machine(t, { plugins: { [OURS]: {} } });
+  const base = join(m.codex, "plugins", "cache", POCOCK.marketplace, POCOCK.plugin);
+  for (let i = 0; i < 400; i++) mkdirSync(join(base, `0.0.${i}`), { recursive: true });
+  const { codexPocock } = await import(new URL("../scripts/lib/codex.mjs", import.meta.url).href);
+  assert.equal(codexPocock(m.repo, m.home).pinned.found, null);
+  const line = narrateCodex({ config: "x", unreadable: false, pinned: { id: OURS, name: POCOCK.plugin, version: POCOCK.version, found: POCOCK.version, enabled: true }, others: [], copies: [{ folder: "/a\u202Eb\u2028c\u0085", names: ["grilling"], differ: ["grilling"] }] })[0];
+  assert.ok(line.includes("/a?b?c?"), line);
+});
+
+test("the session-start hook says it with the auto-load off and with no index, and stays quiet where ZDD is not adopted (CR-407)", (t) => {
+  const HOOK = ["scripts", "inject-agent-index.mjs"];
+  const m = machine(t);
+  const at = join(m.codex, "plugins", "cache", "zero-drift-docs", "zdd", "9.9.9");
+  cpSync(PLUGIN, at, { recursive: true, filter: (p) => !/[\\/]test([\\/]|$)/.test(p.slice(PLUGIN.length)) });
+  const config = join(m.repo, "zdd", "config.json");
+  // A Claude Code lock this machine does not meet: never Codex's to be told
+  // about, CLAUDECODE inherited or not (CR-422).
+  mkdirSync(join(m.repo, ".claude"));
+  writeFileSync(join(m.repo, ".claude", "settings.json"), JSON.stringify({ extraKnownMarketplaces: { "zero-drift-docs": { source: { source: "github", repo: "rich-rees/zero-drift-docs", ref: "v0.1.2" } } } }));
+  const hook = () => m.run(join(at, ...HOOK), [], { CLAUDECODE: "1" });
+  assert.doesNotMatch(hook(), /release mismatch|claude plugin/);
+  writeFileSync(config, JSON.stringify({ extractors: ["generic"], hooks: { autoLoad: false } }));
+  assert.ok(hook().includes(ADD) && !hook().includes("<zdd-agent-index>"));
+  writeFileSync(config, JSON.stringify({ extractors: ["generic"] }));
+  rmSync(join(m.repo, "zdd", "agent-index.md"));
+  assert.ok(hook().includes(ADD));
+  rmSync(config);
+  assert.equal(hook(), "");
 });

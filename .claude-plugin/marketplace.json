@@ -13,7 +13,7 @@
     },
     {
       "name": "mattpocock-skills",
-      "description": "Matt Pocock's agent skills (grilling, domain modelling, TDD, code review and more) \u2014 the exact release this ZDD release was tested with. zdd depends on it; installing zdd brings it. Matt's plugin, uncopied, from his repository.",
+      "description": "Matt Pocock's agent skills (grilling, domain modelling, TDD, code review and more) \u2014 the exact release this ZDD release was tested with. In Claude Code, installing zdd brings it; in Codex, add it as well. Matt's plugin, uncopied, from his repository.",
       "source": {
         "source": "url",
         "url": "https://github.com/mattpocock/skills.git",

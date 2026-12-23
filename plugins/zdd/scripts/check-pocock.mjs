@@ -25,7 +25,9 @@
 import { parseArgs, adopterRoot, pocockCopies } from "./lib/repo.mjs";
 import { codexPocock, codexHomeOf } from "./lib/codex.mjs";
 
-const printable = (s) => String(s).replace(/[\x00-\x1f\x7f]/g, "?").slice(0, 200);
+// Everything that can reorder, hide or forge a line, as the engine's own
+// `printable` does (controls, format characters, line separators).
+const printable = (s) => String(s).replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, "?").slice(0, 200);
 
 export function narrate(r) {
   const lines = [];
@@ -49,20 +51,20 @@ export function narrate(r) {
 export function narrateCodex(r) {
   const lines = [];
   const { id, version, found, enabled } = r.pinned;
-  if (!r.unreadable) {
-    if (enabled === null || found === null) {
-      lines.push(
-        `ZDD: ${r.pinned.name} ${version}, the release of Matt Pocock's skills ZDD is tested with, is not installed in Codex — installing zdd does not bring it there. ` +
-          `Fix, from a terminal: codex plugin add ${id} — then start a new session.`,
-      );
-    } else if (!enabled) {
-      lines.push(`ZDD: ${id} is switched off in ${printable(r.config)} — set enabled = true there for Codex to load the release ZDD is tested with, then start a new session.`);
-    } else if (found !== version) {
-      lines.push(
-        `ZDD: Codex has ${id} ${printable(found)}, and this ZDD release is tested with ${version}. Fix, from a terminal, one at a time: codex plugin marketplace upgrade zero-drift-docs, ` +
-          `codex plugin remove ${id}, codex plugin add ${id} — then start a new session.`,
-      );
-    }
+  if (r.unreadable) {
+    lines.push(`ZDD: ${printable(r.config)} could not be read (not a plain file, over 1 MiB, or no permission), so whether Codex has ${id} ${version}, the release of Matt Pocock's skills ZDD is tested with, is unknown. Check with: codex plugin list`);
+  } else if (enabled === null || found === null) {
+    lines.push(
+      `ZDD: ${r.pinned.name} ${version}, the release of Matt Pocock's skills ZDD is tested with, is not installed in Codex — installing zdd does not bring it there. ` +
+        `Fix, from a terminal: codex plugin add ${id} — then start a new session.`,
+    );
+  } else if (found !== version) {
+    lines.push(
+      `ZDD: Codex has ${id} ${printable(found)}${enabled ? "" : ", switched off"}, and this ZDD release is tested with ${version}. Fix, from a terminal, one at a time: codex plugin marketplace upgrade zero-drift-docs, ` +
+        `codex plugin remove ${id}, codex plugin add ${id} — then start a new session.`,
+    );
+  } else if (!enabled) {
+    lines.push(`ZDD: ${id} is switched off in ${printable(r.config)}. Fix, from a terminal: codex plugin add ${id}, which switches it on again — then start a new session.`);
   }
   const folders = r.copies.filter((c) => c.differ.length).map((c) => `${c.differ.join(" and ")} in ${printable(c.folder)}`);
   const plugins = r.others.map((o) => `the plugin ${printable(o.id)} ${o.version ? printable(o.version) : "(unknown version)"}`);

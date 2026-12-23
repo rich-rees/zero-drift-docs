@@ -28,6 +28,8 @@ is two directories up from this SKILL.md) and relay what it prints:
   whether to fix it first or go on. Going on, run the skills of
   `mattpocock-skills@zero-drift-docs`, by the path Codex lists for them, not a
   same-named skill from another folder.
+- *"could not be read"* → say so, and ask whether to go on with the copy Codex
+  lists.
 - silent → continue to Step 1.
 
 **In Claude Code**, skills load from more than one place, so **check all of them — a hit in any one is enough** (the
@@ -92,8 +94,8 @@ his 1.3) + `docs/adr/`, and ZDD's homes are different. Bootstrap writes
   must stamp the old one `Superseded [in part] by ADR-NNNN`, both directions.
 
 The authoring discipline — when a decision is ADR-worthy, and the glossary/ADR
-formats — is in [authoring.md](../authoring.md), the *same* reference `update`
-uses, so grilled docs and PR-finish docs come out identical.
+formats, **used here in place of Pocock's own format files** — is in
+[authoring.md](../authoring.md), the *same* reference `update` uses, so grilled docs and PR-finish docs come out identical.
 
 ## After
 

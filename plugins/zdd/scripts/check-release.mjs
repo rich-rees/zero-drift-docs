@@ -48,6 +48,7 @@ import { readFileSync, lstatSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs, adopterRoot, pocockPin, pluginVersion, ZDD_PLUGIN_ID, MAX_CONFIG_BYTES, MARKETPLACE, MARKETPLACE_REPO, isOurDeclaration, claudeDir, pluginsDir, userSettingsLabel } from "./lib/repo.mjs";
+import { codexHomeOf } from "./lib/codex.mjs";
 
 export { MARKETPLACE };
 const POCOCK_ID = `mattpocock-skills@${MARKETPLACE}`;
@@ -103,7 +104,9 @@ export function strayDeclarations(root, home) {
 // this hook file but has none of them, so there the check is silent
 // (2.2.0 CR-001). Claude Code sets CLAUDECODE in every hook and shell it
 // starts (verified on 2.1.295, even when the parent shell lacked it).
-const underClaudeCode = () => Boolean(process.env.CLAUDECODE);
+// A Codex started from a Claude Code session inherits it, so a copy of this
+// plugin that Codex installed is Codex whatever the environment says (0052).
+const underClaudeCode = () => Boolean(process.env.CLAUDECODE) && !codexHomeOf();
 
 // `lock`: the tag to check against instead of the repo's (the upgrade's
 // `next:` note, for the tag it moves to — in a plan, before the write).

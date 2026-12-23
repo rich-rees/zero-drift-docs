@@ -58,8 +58,8 @@ code comments; a ZDD record already committed gets a `ZDD record (amended):` lin
 **If ZDD's skills are missing** in Claude Code, the developer has not installed ZDD for this
 repo. Tell them to run, from the repo's folder: `claude plugin install mattpocock-skills@zero-drift-docs --scope project`,
 then `claude plugin install zdd@zero-drift-docs --scope project`, then restart Claude Code. In Codex: `codex plugin add` for `zdd@zero-drift-docs`, then for
-`mattpocock-skills@zero-drift-docs`, then a new session. ZDD's design interview is built on Matt Pocock's skills, so ZDD installs the one release of them
-it is tested with, and this repo switches other copies off on purpose. Setup, and joining a repo: https://github.com/rich-rees/zero-drift-docs#readme.
+`mattpocock-skills@zero-drift-docs`, then a new session. ZDD's design interview is built on Matt Pocock's skills, so it is tested with one release of them:
+in Claude Code ZDD brings it, and this repo switches other copies off on purpose; in Codex you add it, and ZDD names other copies. Setup, and joining a repo: https://github.com/rich-rees/zero-drift-docs#readme.
 
 Optional: `grill` runs a design interview that writes glossary terms and ADRs into `<BUNDLE_DIR>/` as they crystallize (needs the `mattpocock-skills` plugin; without it,
 work decisions out in plan mode and let "update ZDD" capture them). Matt Pocock's
