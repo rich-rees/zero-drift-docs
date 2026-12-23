@@ -194,6 +194,8 @@ test("a folder with thousands of entries is read up to a cap, and a name that re
   for (let i = 0; i < 400; i++) mkdirSync(join(base, `0.0.${i}`), { recursive: true });
   const { codexPocock } = await import(new URL("../scripts/lib/codex.mjs", import.meta.url).href);
   assert.equal(codexPocock(m.repo, m.home).pinned.found, null);
+  m.skill(join(base, POCOCK.version, "skills", "engineering"), "domain-modeling", "x");
+  assert.equal(codexPocock(m.repo, m.home).pinned.found, POCOCK.version, "the pinned version is found among any number (CR-428)");
   const line = narrateCodex({ config: "x", unreadable: false, pinned: { id: OURS, name: POCOCK.plugin, version: POCOCK.version, found: POCOCK.version, enabled: true }, others: [], copies: [{ folder: "/a\u202Eb\u2028c\u0085", names: ["grilling"], differ: ["grilling"] }] })[0];
   assert.ok(line.includes("/a?b?c?"), line);
 });

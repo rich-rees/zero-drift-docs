@@ -153,8 +153,9 @@ export function codexPocock(root, home, dir = home || process.env.ZDD_HOME ? cod
   const installed = (pluginId) => {
     const at = pluginId.lastIndexOf("@");
     const base = join(dir, "plugins", "cache", pluginId.slice(at + 1), pluginId.slice(0, at));
-    const versions = dirsIn(base).filter((v) => VERSION.test(v) && skillIn(join(base, v), GRILL_SKILLS[0])).sort(byVersion);
-    const version = versions.includes(pin.version) ? pin.version : (versions.at(-1) ?? null);
+    // The pinned one is asked for by name, so no number of others hides it.
+    const has = (v) => VERSION.test(v) && skillIn(join(base, v), GRILL_SKILLS[0]) !== null;
+    const version = has(pin.version) ? pin.version : (dirsIn(base).filter(has).sort(byVersion).at(-1) ?? null);
     return { version, dir: version === null ? null : join(base, version) };
   };
   const SAFE = /^[A-Za-z0-9][A-Za-z0-9._-]*@[A-Za-z0-9][A-Za-z0-9._-]*$/;
