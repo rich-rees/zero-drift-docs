@@ -15,7 +15,7 @@
 //   A refusal that has to name things? Copy RefundRefusal … — never …
 //
 // `where` and `kind` are required (lint fails without them); `applies-to`
-// and `first-built-in` name semantic-map pages by their path under the map
+// and `first-built-in` name feature-map pages by their path under the map
 // folder, without `.md`; `adr` is optional, a reason beside any ADR the text
 // cites. `importance: high` (ZDD-7, decision 0045) marks a blessing that is
 // often needed and costly to reinvent: listed first and marked; no line is

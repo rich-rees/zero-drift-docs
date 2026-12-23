@@ -4,7 +4,7 @@ The mechanical half of [Zero-Drift Docs](https://github.com/rich-rees/zero-drift
 derive the codebase metadata, render the agent + human indexes, and run the drift
 checks. Deterministic — same source bytes in, byte-identical artifacts out — with
 no dependencies beyond the Node stdlib and no LLM anywhere. The judgment-shaped
-half (curating the glossary, ADRs, comments, map and blessings) lives in the `zdd` Claude
+half (curating the glossary, ADRs, feature map and blessings) lives in the `zdd` Claude
 Code plugin's skills; both call this engine, so CI and the agent can never
 disagree about what "fresh" means.
 
@@ -40,8 +40,8 @@ npx @rich-rees/zdd contract [--json]
 - **derive** — run the configured extractors over the repo and write
   `zdd/metadata/` (one JSON record per route / surface / table / function /
   bucket / module). `--check` verifies instead of writing: stale, missing, or
-  orphaned records exit 1. This is the blocking CI check for artifact #6.
-- **render** — join the semantic map + metadata into the graph artifact
+  orphaned records exit 1. This is the blocking CI check for artifact #5.
+- **render** — join the feature map + metadata into the graph artifact
   (`zdd/graph.json`, schema `zdd-graph/1`), the agent index, the ADR index (and
   a harness ADR index when `paths.harnessAdrDir` and `paths.harnessAdrIndex`
   are set — decision 0033), the blessing index (`zdd/blessing-index.md`: one
@@ -50,7 +50,7 @@ npx @rich-rees/zdd contract [--json]
   blessing who uses the code — read whole when choosing patterns), and the
   human index (the graph rendered by the configured viewer into one
   self-contained HTML file). `--check` verifies them all. Blocking CI check for
-  artifacts #7–8.
+  artifacts #6–7.
 - **lint** — deterministic curated-store lints: duplicate ADR numbers,
   supersession symmetry (a "supersedes" claim without the matching forward
   stamp fails), blessings (one file each in the blessing store,
@@ -59,8 +59,8 @@ npx @rich-rees/zdd contract [--json]
   whose `where:` is missing or names no file, one with no `kind:` or neither
   `copy` nor `extend`, one whose `applies-to:` names no app or package
   page, and one whose `importance:` is anything but `high`; a blessing or
-  semantic-map page whose header writes a key twice, or opens a value with a quote and does not close it with the same one (0.13, decision 0047); a Blessings
-  heading left on a semantic-map page fails too; one with
+  feature-map page whose header writes a key twice, or opens a value with a quote and does not close it with the same one (0.13, decision 0047); a Blessings
+  heading left on a feature-map page fails too; one with
   no reason — neither an ADR nor "because …" — or over 300 visible
   characters, or citing a partially superseded ADR, or an unknown
   `first-built-in:` or header line, is a warning, and so are more high
@@ -79,7 +79,7 @@ npx @rich-rees/zdd contract [--json]
   a missing section, an unknown verb, a `turned` or `confirmed` line that
   does not say what would otherwise have happened. Shape only; absence of a
   record is never a warning, and a refused line is left out of the tally.
-- **freshness** — advisory (always exits 0): semantic-map pages and blessings
+- **freshness** — advisory (always exits 0): feature-map pages and blessings
   whose code a diff touches without updating them — a page's `resource:` path,
   a blessing's `where:` file, and the source behind every metadata record
   either links to. Markdown on

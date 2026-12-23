@@ -101,3 +101,16 @@ test("ZDD-10 campaign CR-207: an absence assertion split over two lines is not a
   assert.doesNotMatch(notes, /claude\.test\.mjs:(3|6|8) /, notes);
   assert.match(notes, /docs\/agents\.md:1 still says `<!-- zdd:begin -->`/, notes);
 });
+
+test("0.15 (decision 0053): the semantic map in a team's own text is listed for the feature map, any case; an ADR and the starter library's own header line are not", (t) => {
+  const starter = "// one: metadata stays empty, the semantic map carries the whole picture, and\n";
+  const notes = sweep(t, {
+    "CLAUDE.md": "Read the Semantic Map first.\n",
+    "docs/how.md": "See the semantic-map pages.\nThe feature map is fine.\n",
+    "zdd/adr/0004-x.md": "We keep the semantic map.\n",
+    "zdd/extractors/generic/index.mjs": starter,
+  });
+  assert.match(notes, /CLAUDE\.md:1 still says `Semantic Map` — since 0\.15\.0 that is the "feature map"/, notes);
+  assert.match(notes, /docs\/how\.md:1 still says `semantic-map`/, notes);
+  assert.doesNotMatch(notes, /how\.md:2|0004-x|generic/, notes);
+});

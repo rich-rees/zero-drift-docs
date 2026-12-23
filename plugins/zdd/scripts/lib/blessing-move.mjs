@@ -1,4 +1,4 @@
-// Moving blessings out of the semantic map into the blessing store, for
+// Moving blessings out of the feature map into the blessing store, for
 // "upgrade ZDD" (ZDD-1, decision 0032). The plugin cannot import the engine
 // (it is installed apart, by npx), so the parser below mirrors the engine's
 // extractBlessings / structuralLines (packages/zdd-engine/src/core/lib/map-links.mjs)

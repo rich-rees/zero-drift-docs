@@ -241,7 +241,7 @@ export function reason(code, bundleDir) {
   return (
     `ZDD: ${n} file${n === 1 ? "" : "s"} changed on this branch (e.g. ${code.slice(0, 3).map(printable).join(", ")}${n > 3 ? ", …" : ""}) ` +
     `but nothing under ${bundleDir}/ moved. Before finishing, run the finish ritual — say "update ZDD" (the \`update\` skill): ` +
-    `curate the glossary, ADRs, code comments and semantic map the change touched, then regenerate — or state explicitly that ` +
+    `curate the glossary, ADRs, code comments and feature map the change touched, then regenerate — or state explicitly that ` +
     `no decision met the three-part ADR test and no term, comment, edge or blessing changed. This prompt fires once per session.`
   );
 }

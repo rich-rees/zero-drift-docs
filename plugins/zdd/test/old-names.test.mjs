@@ -56,3 +56,12 @@ test("ZDD-10: the upgrade rewrites the old package's name in an owned workflow's
   assert.equal(out.split("\r\n").length, owned.split("\r\n").length, "line endings kept");
   assert.equal(refreshHeader(out), out, "idempotent");
 });
+
+test("0.15 (decision 0053): an owned workflow's freshness step takes the map's new name; a step of the team's own wording is left", () => {
+  const step = "      - name: Semantic-map freshness (advisory)\r\n        run: x\r\n";
+  const out = refreshHeader(step);
+  assert.equal(out, step.replace("Semantic", "Feature"));
+  assert.equal(refreshHeader(out), out);
+  const own = "      - name: Semantic-map freshness, nightly\n";
+  assert.equal(refreshHeader(own), own);
+});

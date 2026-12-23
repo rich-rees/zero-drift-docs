@@ -200,7 +200,7 @@ test("the upgrade adds the suite step to an owned workflow from an earlier relea
   assert.equal(added.text, TEMPLATE, "an upgraded 2.5 workflow equals a fresh one");
   assert.equal(addSuiteStep(TEMPLATE).how, "present");
   // A team that dropped the freshness step: after the lint step.
-  const noFresh = older.replace(/\n {6}- name: Semantic-map freshness[\s\S]*$/, "\n");
+  const noFresh = older.replace(/\n {6}- name: Feature-map freshness[\s\S]*$/, "\n");
   const placed = addSuiteStep(noFresh);
   assert.equal(placed.how, "added");
   assert.match(placed.text, /lint --merge\n\n {6}# The adapters this repo wrote itself[\s\S]* {6}- name: Your own adapters pass the standard suite\n {8}run: npx -y "\$ZDD_ENGINE" suite/);

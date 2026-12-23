@@ -222,7 +222,7 @@ Apps touched: api, web (house rules read in full)
 | A blessing with no `where:`, or one that names no file in the repo | `lint` | **fails** (2.5: a blessing is a pointer to reusable code; a moved exemplar goes red) |
 | A blessing with no `kind:`, or one that is neither `copy` nor `extend` | `lint` | **fails** (2.5) |
 | An `applies-to:` that names no app or package page | `lint` | **fails** (2.5) |
-| A Blessings section left on a semantic-map page | `lint` | **fails** (2.5: "upgrade ZDD" moves them) |
+| A Blessings section left on a feature-map page | `lint` | **fails** (2.5: "upgrade ZDD" moves them) |
 | An `importance:` other than `high` (case-exact) | `lint` | **fails** (0.11) |
 | A blessing or map-page header that writes a key twice, or opens a value with a quote and does not close it with the same one | `lint` | **fails** (0.13, decision 0047: ZDD would read the last key, or strip the odd pair) |
 | More `importance: high` blessings than a fifth of the store (at least one allowed) | `lint` | warning (0.11) |

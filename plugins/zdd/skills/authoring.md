@@ -2,7 +2,7 @@
 
 Shared reference for `update`, `patterns`, `bootstrap`, and `grill`. The *generated*
 artifacts (metadata, the graph, the indexes) are the engine's job and CI-enforced. The *curated*
-ones — glossary, ADRs, comments, map — are judgment, and no script can gate them.
+ones — glossary, ADRs, feature map, blessings — are judgment, and no script can gate them.
 This is the discipline for writing them well.
 
 When the metadata is thin because the engine does not read your stack's
@@ -70,7 +70,7 @@ replaces an old one: the new one says it supersedes ADR-NNNN, and you stamp the 
 one at the top — `**Superseded [in part] by ADR-MMMM**` — never edit a frozen ADR
 into a new truth. History doesn't lie; it accretes.
 
-## Semantic map
+## Feature map
 
 The map says *where* and *what connects*; never what the code does. A page
 per feature, app, package and third-party system groups the inventory (a
@@ -208,8 +208,27 @@ just tidy. The whole lifecycle, with examples, is in
 
 ## Code comments
 
-A non-obvious *constraint* goes as a comment at the code site. A gotcha spanning
-several sites is an ADR instead — one place, cited from each.
+A comment is not one of ZDD's artifacts: nothing indexes or checks one. The rule
+is about where a reason lives. A non-obvious *constraint* on **one** place goes
+as a comment at that place, where the next person to change it will be reading.
+A gotcha spanning several sites is an ADR instead — one place, cited from each.
+
+**Before writing a new one, ask whether something could enforce it** (decision
+0054). "Never retry this call: the supplier charges twice" can be a test that
+fails when a retry is added; a value that must not be mixed up can be a type; a
+banned import can be a lint rule. Offer it only when all three hold:
+
+- a small test, type or check would **fail on the mistake itself**, not only on
+  something near it;
+- the repo already has a place for it (a suite, a type checker, a linter);
+- it costs less than the mistake would.
+
+Then ask the developer, one question per comment, in plain words: what the rule
+is, what would enforce it, and that saying no keeps the comment alone. On a yes,
+write it, **see it fail on the mistake**, and keep a short comment beside it with
+the reason: a red test with no reason invites the next agent to change the test.
+On a no, or when the rule needs judgement, write the comment and ask nothing more.
+Never remove or convert a comment that is already there unless asked.
 
 ## The timing rule that makes all of it work
 

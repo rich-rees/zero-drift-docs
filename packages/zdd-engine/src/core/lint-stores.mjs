@@ -31,7 +31,7 @@
 //    than a fifth of the store (always at least one allowed) is a WARNING:
 //    high means often needed and costly to reinvent, and a pin on half the
 //    store pins nothing.
-//    Store headers (0.13.0, decision 0047): a blessing or a semantic-map
+//    Store headers (0.13.0, decision 0047): a blessing or a feature-map
 //    page whose header writes a key twice, or opens a value with a quote
 //    and does not close it with the same one (or not at all), FAILS, naming
 //    the line — the parser would keep the last key, or strip the odd pair,
@@ -244,7 +244,7 @@ for (const entry of adrEntries) {
 
 // ---- 2. Blessings (decision 0031) ----
 // Blessings live in the blessing store, one file each. A `# Blessings`
-// section left on a semantic-map page FAILS: "upgrade ZDD" moves them
+// section left on a feature-map page FAILS: "upgrade ZDD" moves them
 // (decision 0032), and two homes would mean two parsers. Every blessing in
 // the store is checked against the ADR corpus as it stands — stamps are read
 // from the cited ADR's own text (the forward half of the supersession
@@ -280,7 +280,7 @@ for (const path of walkMarkdown(MAP_DIR)) {
   const rel = relative(REPO, path).split(/[\\/]/).join("/");
   const text = readBounded(path, MAX_STORE_FILE_BYTES);
   if (text === null) {
-    problems.push(`${rel}: over ${MAX_STORE_FILE_BYTES / 1024} KiB — a semantic-map concept is a short document; split it or move the bulk out of the map`);
+    problems.push(`${rel}: over ${MAX_STORE_FILE_BYTES / 1024} KiB — a feature-map concept is a short document; split it or move the bulk out of the map`);
     continue;
   }
   headerLint(rel, headerProblems(text));
@@ -342,11 +342,11 @@ for (const b of store.blessings) {
   }
   if (b.appliesTo !== null) {
     const type = mapPages.get(b.appliesTo);
-    if (type === undefined) problems.push(`${where}: 'applies-to: ${printable(b.appliesTo)}' names no semantic-map page — give an app or package page's path under ${paths.mapDir}/, without .md ("apps/web")`);
+    if (type === undefined) problems.push(`${where}: 'applies-to: ${printable(b.appliesTo)}' names no feature-map page — give an app or package page's path under ${paths.mapDir}/, without .md ("apps/web")`);
     else if (!["Application", "Package"].includes(type)) problems.push(`${where}: 'applies-to: ${printable(b.appliesTo)}' is a ${printable(type || "untyped")} page — a house rule applies to an app or a package; name one, or remove the line`);
   }
   if (b.firstBuiltIn !== null && !mapPages.has(b.firstBuiltIn)) {
-    console.error(`WARNING: ${where} 'first-built-in: ${printable(b.firstBuiltIn)}' names no semantic-map page — give its path under ${paths.mapDir}/, without .md ("features/jobs")`);
+    console.error(`WARNING: ${where} 'first-built-in: ${printable(b.firstBuiltIn)}' names no feature-map page — give its path under ${paths.mapDir}/, without .md ("features/jobs")`);
   }
   // At most ten keys, each cut short: a hostile header cannot flood the log.
   if (b.unknownKeys.length) {

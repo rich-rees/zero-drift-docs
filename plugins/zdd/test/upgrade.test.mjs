@@ -348,8 +348,8 @@ test("2.4.1 CR-020: the opt-in offer is quiet for an extractor already on", () =
 
 test("2.4.1, finding 3: each rule's `since` is a release no later than this plugin, and moves with what the rule says — change `says`, then bump `since` and this table together", () => {
   const PINNED = {
-    load: oldLine("2.4.0"), patterns: "0.11.0", update: "0.14.0", upgrade: oldLine("2.3.0"), skew: oldLine("2.3.0"), generated: oldLine("2.4.1"),
-    merge: oldLine("2.4.1"), renumber: oldLine("2.4.1"), install: oldLine("2.3.0"), grill: oldLine("2.3.0"), findings: "0.14.0", record: oldLine("2.4.1"), blessings: oldLine("2.5.0"),
+    load: oldLine("2.4.0"), patterns: "0.11.0", update: "0.15.0", upgrade: oldLine("2.3.0"), skew: oldLine("2.3.0"), generated: oldLine("2.4.1"),
+    merge: oldLine("2.4.1"), renumber: oldLine("2.4.1"), install: "0.15.0", grill: oldLine("2.3.0"), findings: "0.14.0", record: oldLine("2.4.1"), blessings: "0.15.0",
   };
   const VERSION = JSON.parse(readFileSync(join(PLUGIN, ".claude-plugin", "plugin.json"), "utf8")).version;
   const SAYS_SHA = {};
@@ -361,8 +361,8 @@ test("2.4.1, finding 3: each rule's `since` is a release no later than this plug
   }
   assert.deepEqual(Object.keys(SAYS_SHA).sort(), Object.keys(PINNED).sort());
   const SAYS_PINNED = {
-    load: "f5ab5c09cab0", patterns: "5a1de9697705", update: "50c26adee792", upgrade: "1f328adcb3f1", skew: "c0a3cd59c82f", generated: "d342fc5876db",
-    merge: "98d4b51c843c", renumber: "d1f96292c08e", install: "df690ac41ed2", grill: "474fe1670736", findings: "0879068ff188", record: "3767c173ae7e", blessings: "5d7a511af2c2",
+    load: "f5ab5c09cab0", patterns: "5a1de9697705", update: "985a065a8559", upgrade: "1f328adcb3f1", skew: "c0a3cd59c82f", generated: "d342fc5876db",
+    merge: "98d4b51c843c", renumber: "d1f96292c08e", install: "7184f634dfcc", grill: "474fe1670736", findings: "0879068ff188", record: "3767c173ae7e", blessings: "e8b5c8cb8876",
   };
   assert.deepEqual(SAYS_SHA, SAYS_PINNED, "a rule's `says` changed — bump its `since` to this release, then copy the new hashes here");
 });

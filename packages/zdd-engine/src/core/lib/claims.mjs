@@ -1,5 +1,5 @@
 // Which metadata records a Feature claims. A feature slice (a `type: Feature`
-// concept in the semantic map) claims a record by LINKING it — the same link
+// concept in the feature map) claims a record by LINKING it — the same link
 // render turns into an edge and the freshness nudge watches. A route, table,
 // function or surface that no feature links is UNCLAIMED: inventoried by the
 // extractors, placed in no feature. Shared by `lint` (the unclaimed-records

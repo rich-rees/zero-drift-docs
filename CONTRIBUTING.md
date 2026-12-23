@@ -6,7 +6,7 @@ at **both ends** of the pipeline: **extractors** feed data in (one per
 convention), and **viewers** render it out (one per visualization), with a stable
 graph in the middle.
 
-> **Status.** ZDD is `0.14.1` and public, on the new line that 0.9.0 started
+> **Status.** ZDD is `0.15.0` and public, on the new line that 0.9.0 started
 > (decision 0042). The engine (`packages/zdd-engine`, on npm as
 > `@rich-rees/zdd`) is what the plugin's skills and adopters' CI
 > both run, and both contracts below — extractors and viewers — are the ones it
@@ -154,7 +154,7 @@ An extractor is a good contribution when it's **mechanical and deterministic**:
 - **Determinism is the contract:** same source bytes in ⇒ byte-identical metadata
   out. No LLM, no timestamps, no environment-dependent values — the blocking CI
   check depends on this. Anything needing judgment is *not* metadata; it belongs in
-  the semantic map, which links down to your records.
+  the feature map, which links down to your records.
 - It's selected by **name** from config, never by path, from the adopter's
   declared `localExtractorDir` (`<name>.mjs` or `<name>/index.mjs`, the one
   place config may point at code). Since 0.14 the engine runs no adapter of
@@ -241,7 +241,7 @@ An extractor is a good contribution when it's **mechanical and deterministic**:
   fn)`. The engine's `detect` prints what they all answer.
 
 A stack without statically derivable structure keeps thinner metadata and a
-larger semantic map — the *contract* is fixed, not the coverage. When in doubt,
+larger feature map — the *contract* is fixed, not the coverage. When in doubt,
 model your extractor on `supabase` (replay from files), `nextjs` (a file-tree
 convention with a refs scan) or `fastapi` (decorators, textual); `generic` is the
 minimal worked example.
@@ -256,7 +256,7 @@ as a machine product, and better visualizations are exactly the extensibility th
 design reserved.
 
 The graph artifact is the whole input. `nodes` are the metadata records and the
-semantic-map concepts, each with `id` (bundle-relative path minus extension),
+feature-map concepts, each with `id` (bundle-relative path minus extension),
 `layer` (`metadata` | `map`), `type` (the display type — `API Endpoint`, `Table`,
 `Feature`, …), `title`, `description`, `resource` (the repo-relative source path
 that becomes the GitHub link), `tags` (the product-area bucket — shaped by the

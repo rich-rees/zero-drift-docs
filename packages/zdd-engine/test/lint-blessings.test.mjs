@@ -180,7 +180,7 @@ test("decision 0031: the header — where must name a file inside the repo, kind
   assert.match(r.stderr, /no-kind\.md .*has no 'kind:' — 'copy' \(imitate this method\) or 'extend'/);
   assert.match(r.stderr, /bad-kind\.md .*'kind: imitate' is neither 'copy' nor 'extend'/);
   assert.match(r.stderr, /feature-rule\.md .*'applies-to: features\/things' is a Feature page — a house rule applies to an app or a package/);
-  assert.match(r.stderr, /no-page\.md .*'applies-to: apps\/nowhere' names no semantic-map page/);
+  assert.match(r.stderr, /no-page\.md .*'applies-to: apps\/nowhere' names no feature-map page/);
   assert.match(r.stderr, /no-header\.md .*has no 'where:'/);
   assert.match(r.stderr, /no-header\.md .*has no 'kind:'/);
   assert.match(r.stderr, /Store lints failed \(11\)/);
@@ -192,7 +192,7 @@ test("decision 0031: an unknown first-built-in and an unknown header key are WAR
   bless(repo, "lost", "Adding a page? Copy it because x.", "where: src/app/page.tsx\nkind: copy\nfirst-built-in: features/nowhere\napply-to: apps/fixture-app");
   const r = lint(repo);
   assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stderr, /^WARNING: zdd\/blessings\/lost\.md .*'first-built-in: features\/nowhere' names no semantic-map page/m);
+  assert.match(r.stderr, /^WARNING: zdd\/blessings\/lost\.md .*'first-built-in: features\/nowhere' names no feature-map page/m);
   assert.match(r.stderr, /^WARNING: zdd\/blessings\/lost\.md .*has header line ZDD does not read \(apply-to\) — the header is where, kind, applies-to, first-built-in, adr, importance$/m);
   rmSync(repo, { recursive: true, force: true });
 });

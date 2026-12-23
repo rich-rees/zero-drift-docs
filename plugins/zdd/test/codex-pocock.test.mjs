@@ -1,0 +1,142 @@
+// 0.15.0 (decision 0052): Matt Pocock's skills as Codex has them. Codex
+// brings no plugin's dependencies and reads none of Claude Code's folders, so
+// its check reads Codex's own places, says when the pinned release is missing,
+// off or old, and names another copy beside it. It deletes nothing.
+// Run: node --test "plugins/zdd/test/*.test.mjs"
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { tmpdir } from "node:os";
+import { fileURLToPath } from "node:url";
+import { codexPlugins, codexHomeOf } from "../scripts/lib/codex.mjs";
+
+const PLUGIN = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const POCOCK = JSON.parse(readFileSync(join(PLUGIN, "pocock.json"), "utf8"));
+const OURS = `${POCOCK.plugin}@${POCOCK.marketplace}`;
+const ADD = `codex plugin add ${OURS}`;
+
+function machine(t, { plugins = {}, config = null } = {}) {
+  const dir = mkdtempSync(join(tmpdir(), "zdd-codex-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const [repo, home] = [join(dir, "repo"), join(dir, "home")];
+  const codex = join(home, ".codex");
+  mkdirSync(join(repo, "zdd"), { recursive: true });
+  mkdirSync(codex, { recursive: true });
+  writeFileSync(join(repo, "zdd", "config.json"), JSON.stringify({ extractors: ["generic"] }));
+  writeFileSync(join(repo, "zdd", "agent-index.md"), "# Agent index\n");
+  const skill = (folder, name, text) => {
+    mkdirSync(join(folder, name), { recursive: true });
+    writeFileSync(join(folder, name, "SKILL.md"), text);
+  };
+  const toml = ['model = "x"', ""];
+  for (const [id, p] of Object.entries(plugins)) {
+    toml.push(`[plugins."${id}"]`, `enabled = ${p.enabled ?? true}`, "");
+    const [name, market] = id.split("@");
+    if (p.version) for (const [group, s] of [["engineering", "domain-modeling"], ["productivity", "grilling"]]) skill(join(codex, "plugins", "cache", market, name, p.version, "skills", group), s, `${s} ${p.version}\n`);
+  }
+  if (config !== false) writeFileSync(join(codex, "config.toml"), config ?? toml.join("\n"));
+  const run = (script, args = [], env = {}) => {
+    const e = { ...process.env, ZDD_HOME: home, CLAUDE_PROJECT_DIR: repo, ...env };
+    const r = spawnSync(process.execPath, [script, `--root=${repo}`, ...args], { cwd: repo, encoding: "utf8", env: e, input: "" });
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(r.stderr, "");
+    return r.stdout;
+  };
+  const check = (...args) => run(join(PLUGIN, "scripts", "check-pocock.mjs"), ["--host=codex", ...args]);
+  return { dir, repo, home, codex, skill, run, check };
+}
+const pinned = { [OURS]: { version: POCOCK.version } };
+
+test("the pinned release installed and nothing beside it: silent", (t) => {
+  assert.equal(machine(t, { plugins: pinned }).check(), "");
+});
+
+test("not installed: one line with the one command; Claude Code's own copy never counts", (t) => {
+  const m = machine(t);
+  m.skill(join(m.home, ".claude", "plugins", "cache", POCOCK.marketplace, POCOCK.plugin, POCOCK.version, "skills", "engineering"), "domain-modeling", "x");
+  m.skill(join(m.home, ".claude", "skills"), "domain-modeling", "x");
+  const out = m.check();
+  assert.equal(out.trimEnd().split("\n").length, 1, out);
+  assert.ok(out.startsWith(`ZDD: mattpocock-skills ${POCOCK.version},`) && out.includes("is not installed in Codex") && out.includes(ADD), out);
+});
+
+test("a table in the config with no installed files is not installed; one switched off, or at another version, says so", (t) => {
+  assert.match(machine(t, { plugins: { [OURS]: {} } }).check(), /is not installed in Codex/);
+  const off = machine(t, { plugins: { [OURS]: { version: POCOCK.version, enabled: false } } }).check();
+  assert.match(off, /is switched off in .*config\.toml — set enabled = true/);
+  const old = machine(t, { plugins: { [OURS]: { version: "1.0.0" } } }).check();
+  assert.ok(old.includes(`Codex has ${OURS} 1.0.0`) && old.includes(`tested with ${POCOCK.version}`), old);
+  const order = ["codex plugin marketplace upgrade zero-drift-docs", `codex plugin remove ${OURS}`, ADD].map((c) => old.indexOf(c));
+  assert.ok(order.every((at, i) => at > (order[i - 1] ?? -1)), old);
+});
+
+test("an older copy in each folder Codex reads is named, with the skills that differ, and never deleted", (t) => {
+  for (const where of [(m) => join(m.home, ".agents", "skills"), (m) => join(m.repo, ".agents", "skills"), (m) => join(m.codex, "skills")]) {
+    const m = machine(t, { plugins: pinned });
+    m.skill(where(m), "grilling", "an old grilling\n");
+    // The pinned release's own text, CRLF: the same copy, not an old one.
+    m.skill(where(m), "domain-modeling", `domain-modeling ${POCOCK.version}\r\n`);
+    const out = m.check();
+    assert.equal(out.trimEnd().split("\n").length, 1, out);
+    assert.ok(out.includes(`grilling in ${where(m)}.`), out);
+    assert.doesNotMatch(out, /domain-modeling/, "a copy with the pinned text is no trouble");
+    assert.match(out, /ZDD never removes it/);
+    assert.ok(existsSync(join(where(m), "grilling", "SKILL.md")));
+  }
+});
+
+test("another marketplace's copy switched on is named with its command; switched off, it is silent", (t) => {
+  const other = "mattpocock-skills@mattpocock";
+  const on = machine(t, { plugins: { ...pinned, [other]: { version: "1.2.3" } } }).check();
+  assert.ok(on.includes(`the plugin ${other} 1.2.3`) && on.includes(`codex plugin remove ${other}`), on);
+  assert.doesNotMatch(on, /remove those skill folders/);
+  assert.equal(machine(t, { plugins: { ...pinned, [other]: { version: "1.2.3", enabled: false } } }).check(), "");
+});
+
+test("a config that cannot be read says nothing about plugins; --json carries what was found", (t) => {
+  assert.equal(machine(t, { config: false }).check(), "");
+  const j = JSON.parse(machine(t, { plugins: pinned }).check("--json"));
+  assert.equal(j.host, "codex");
+  assert.deepEqual(j.pinned, { id: OURS, name: POCOCK.plugin, version: POCOCK.version, found: POCOCK.version, enabled: true });
+});
+
+test("codexPlugins reads the tables Codex writes, and only those", () => {
+  const text = '\uFEFF[plugins."a@m"]\r\nenabled = false # off\r\n[plugins.\'b@m\']\n[plugins."c@m".extra]\nenabled = false\n[other]\nenabled = false\n[ plugins . "d@m" ] # note\nenabled = true\n';
+  assert.deepEqual([...codexPlugins(text)], [["a@m", false], ["b@m", true], ["d@m", true]]);
+});
+
+test("the plugin Codex installed knows it from where it is, with CLAUDECODE inherited: the check, the session-start hook and detect all read Codex's places", (t) => {
+  const m = machine(t);
+  const at = join(m.codex, "plugins", "cache", "zero-drift-docs", "zdd", "9.9.9");
+  cpSync(PLUGIN, at, { recursive: true, filter: (p) => !/[\\/]test([\\/]|$)/.test(p.slice(PLUGIN.length)) });
+  assert.equal(codexHomeOf(at), m.codex);
+  assert.equal(codexHomeOf(PLUGIN), null, "a checkout is neither host's install");
+  const env = { CLAUDECODE: "1" };
+  assert.ok(m.run(join(at, "scripts", "check-pocock.mjs"), [], env).includes(ADD));
+  const hook = m.run(join(at, "scripts", "inject-agent-index.mjs"), [], env);
+  assert.ok(hook.includes("<zdd-agent-index>") && hook.includes(ADD), hook);
+  // The same layout under Claude Code's home has no config.toml: not Codex.
+  const claude = join(m.home, ".claude", "plugins", "cache", "zero-drift-docs", "zdd", "9.9.9");
+  mkdirSync(claude, { recursive: true });
+  assert.equal(codexHomeOf(claude), null);
+});
+
+test("detect --host=codex answers from Codex, and bootstrap gives the command when the repo is used from Codex", (t) => {
+  const m = machine(t);
+  const BOOT = join(PLUGIN, "scripts", "bootstrap.mjs");
+  assert.ok(m.run(BOOT, ["detect", "--host=codex"]).includes(ADD));
+  const good = machine(t, { plugins: pinned });
+  assert.match(good.run(BOOT, ["detect", "--host=codex"]), /mattpocock-skills: installed in Codex/);
+  const answers = join(m.dir, "answers.json");
+  for (const codex of [false, true]) {
+    writeFileSync(answers, JSON.stringify({ extractors: ["generic"], codex }));
+    const target = join(m.dir, `fresh-${codex}`);
+    mkdirSync(target);
+    execFileSync("git", ["init", "-q"], { cwd: target });
+    const r = spawnSync(process.execPath, [BOOT, "apply", `--root=${target}`, `--home=${m.home}`, `--answers=${answers}`, "--json"], { encoding: "utf8" });
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(JSON.parse(r.stdout).notes.some((n) => n.includes(ADD)), codex);
+  }
+});

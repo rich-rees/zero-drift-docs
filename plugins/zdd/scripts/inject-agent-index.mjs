@@ -17,8 +17,8 @@
 // as data: the closing delimiter cannot appear inside it, and the trailer says
 // so. Never fails a session: any error is exit 0, no output.
 
-import { readConfig, artifactPaths, readInside, MAX_INDEX_BYTES, adopterRoot, pocockCopies, readHookInput, configDirFromTranscript } from "./lib/repo.mjs";
-import { narrate as narratePocockCopies } from "./check-pocock.mjs";
+import { readConfig, artifactPaths, readInside, MAX_INDEX_BYTES, adopterRoot, readHookInput, configDirFromTranscript } from "./lib/repo.mjs";
+import { pocockLines } from "./check-pocock.mjs";
 import { inspect as inspectRelease, narrate as narrateRelease } from "./check-release.mjs";
 
 try {
@@ -87,10 +87,11 @@ try {
   );
   // Another mattpocock-skills copy switched on for this repo loads INSTEAD of
   // the one ZDD pins (1.3.1, decision 0014) — say so where the session
-  // starts, the same line `load`'s step 0 prints. Advisory: any error here is
+  // starts, the same line `load`'s step 0 prints. In Codex, the pinned release
+  // missing there, or an older copy beside it (decision 0052). Advisory: any error here is
   // swallowed and the index above stands.
   try {
-    const lines = narratePocockCopies(pocockCopies(root));
+    const lines = pocockLines(root);
     if (lines.length) process.stdout.write(lines.join("\n") + "\n");
   } catch {
     /* advisory */

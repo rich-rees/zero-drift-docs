@@ -279,7 +279,9 @@ ones outside are listed for a hand edit.
 
 Then, still one at a time: **"Do you use Codex as well as Claude Code?"**
 (writes the same instructions into `AGENTS.md`, because Codex cannot load a
-separate file), and **"Seed the first decision record, 'Adopt Zero-Drift
+separate file; on a yes, also give them the command each Codex user runs once
+in a terminal, because Codex does not bring Matt Pocock's skills with ZDD:
+`codex plugin add mattpocock-skills@zero-drift-docs`), and **"Seed the first decision record, 'Adopt Zero-Drift
 Docs'?"** (recommended yes — the first entry in the decisions and a worked
 example of the format; *their* decision, not ZDD's history).
 
@@ -337,7 +339,7 @@ apply"):
    text between two marker lines.
 3. the glossary — theirs, starts empty;
 4. the decisions folder and ADR-0001 — theirs from today;
-5. the semantic map and its example feature — theirs; the example shows how
+5. the feature map and its example feature — theirs; the example shows how
    a feature claims its code by linking it;
 6. the codebase metadata — the inventory, generated, never hand-edited;
    and, when the starters were taken, **the adapters** in `zdd/extractors/`
@@ -377,14 +379,14 @@ is written into the host's settings.
 
 ## Step 5 — the engine, then the one mapping session
 
-1. **Derive** — `npx -y @rich-rees/zdd@0.14.1 derive`. "This reads the
+1. **Derive** — `npx -y @rich-rees/zdd@0.15.0 derive`. "This reads the
    code and writes the inventory." On a greenfield repo it writes nothing and
    passes; that is correct.
-2. **Render** — `npx -y @rich-rees/zdd@0.14.1 render`. "This writes the
+2. **Render** — `npx -y @rich-rees/zdd@0.15.0 render`. "This writes the
    indexes from the inventory and the map." Commit the generated artifacts
    (`zdd/graph.json`, the agent, ADR and blessing indexes, the human index);
    never edit them.
-3. **Lint** — `npx -y @rich-rees/zdd@0.14.1 lint`. The same blocking
+3. **Lint** — `npx -y @rich-rees/zdd@0.15.0 lint`. The same blocking
    check CI runs: ADR numbering, supersession symmetry, every blessing's
    citation and trigger question, and every blessing and map-page header
    (a key written twice, or a quote that does not close the same way, fails). A failure here is fixed now, not discovered
