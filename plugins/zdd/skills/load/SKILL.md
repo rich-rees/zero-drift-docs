@@ -55,10 +55,12 @@ itself: when a PR moves the lock, this machine keeps running the old release
 until the catalogue and the install are refreshed. This prints one line when
 the catalogue, `zdd@zero-drift-docs` or `mattpocock-skills@zero-drift-docs`
 installed for this project differs from the lock, naming expected and found
+(a catalogue elsewhere on its own is not said when this plugin is the locked
+release and both installs are right: nothing needs fixing, decision 0051)
 and the one command that moves the machine, `bootstrap.mjs move-machine`:
 when the catalogue is elsewhere it runs `claude plugin marketplace add
 "rich-rees/zero-drift-docs#<lock>" --scope project` (the catalogue is one per
-machine, shared by every repo on it, and a restart does not move it once
+machine, shared by every repo on it, and a restart may not move it once
 another repo has set it — decision 0050) and `relock` (that add drops
 `"autoUpdate": false` from the repo's settings); then `claude plugin update`
 for each plugin, stopping at the first step that fails; then one restart.

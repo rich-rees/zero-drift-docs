@@ -87,6 +87,17 @@ test("move-machine runs the route in order — add at the lock, relock, each plu
   assert.match(r.out, /restart Claude Code/);
 });
 
+// 0.15.0 (decision 0051): the session-start line is silent here, and the
+// command still does the whole route when it is run.
+test("only the catalogue is elsewhere and the installs are right: move-machine still re-points it", (t) => {
+  const version = JSON.parse(readFileSync(new URL("../.claude-plugin/plugin.json", import.meta.url), "utf8")).version;
+  const m = machine(t, { catalogueRef: "v0.11.0", zdd: version, pocock: POCOCK.version, lockRef: `v${version}` });
+  const r = m.run();
+  assert.equal(r.status, 0, r.out);
+  assert.deepEqual(r.calls[0], ["plugin", "marketplace", "add", `${REPO_ID}#v${version}`, "--scope", "project"]);
+  assert.equal(m.settings().extraKnownMarketplaces["zero-drift-docs"].autoUpdate, false);
+});
+
 test("a stray user declaration is removed first; a missing install is installed", (t) => {
   const m = machine(t, { pocock: null, userDecl: "v1.3.1" });
   const r = m.run();

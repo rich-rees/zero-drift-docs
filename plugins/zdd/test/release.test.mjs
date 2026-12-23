@@ -80,7 +80,7 @@ const CMD = "node '[^']+bootstrap\\.mjs' move-machine \\(it ";
 const END = ", and stops at the first step that fails\\), then restart Claude Code\\.";
 const MOVE = (tag) => `re-points the catalogue to ${esc(tag)} with a project-scope marketplace add, puts auto-update off back on the lock, `;
 const UPDATES = `updates ${esc("zdd@zero-drift-docs")} and updates ${esc("mattpocock-skills@zero-drift-docs")}${END}`;
-const ONE_PER_MACHINE = /The catalogue is one per machine, shared by every repo on it: a restart does not move it once another repo has set it, so it is re-pointed here/;
+const ONE_PER_MACHINE = /The catalogue is one per machine, shared by every repo on it: a restart may not move it once another repo has set it, so it is re-pointed here/;
 
 test("the catalogue is at another tag: re-point it with a project-scope marketplace add, relock, update, one restart — never a restart that would not move it (0.14.1; decision 0050)", () => {
   lock("v2.1.0");
@@ -107,6 +107,56 @@ test("only the catalogue is behind: re-point it, then update every installed plu
   const out = run();
   assert.match(out, new RegExp(`Fix, from this repo's folder: ${CMD}${MOVE("v2.1.0")}${UPDATES}`), out);
   assert.doesNotMatch(out, /installs|removes/, out);
+});
+
+// 0.15.0 (decision 0051): the catalogue is one per machine and Claude Code may
+// move it just after this check reads it. When the plugin running the check is
+// the locked release and both installs are right, nothing needs fixing, so a
+// catalogue another repo left elsewhere is no line. The record keeps it.
+const RUNNING = JSON.parse(readFileSync(join(PLUGIN, ".claude-plugin", "plugin.json"), "utf8")).version;
+const onlyCatalogueOff = () => {
+  lock(`v${RUNNING}`);
+  catalogue("v0.11.0", "1.0.0");
+  installed(RUNNING, POCOCK.version);
+};
+
+test("only the catalogue is elsewhere and the running plugin is the locked release: silent, in the check and in the session-start hook (decision 0051)", () => {
+  onlyCatalogueOff();
+  assert.equal(run(), "");
+  assert.doesNotMatch(run(INJECT), /ZDD release mismatch/);
+  catalogue(null);
+  assert.equal(run(), "", "a machine with no recorded catalogue, both installs right");
+});
+
+test("the silent case still records the catalogue: --json lists it and the route still moves it (decision 0051)", async () => {
+  onlyCatalogueOff();
+  const j = JSON.parse(run(CHECK, "--json"));
+  assert.deepEqual(j.mismatches, [{ what: "catalogue", expected: `v${RUNNING}`, found: "v0.11.0" }]);
+  assert.equal(j.running, RUNNING);
+  const { routePlan } = await import(new URL("../scripts/check-release.mjs", import.meta.url).href);
+  assert.deepEqual(routePlan(j)[0].argv.slice(0, 3), ["plugin", "marketplace", "add"]);
+});
+
+test("the silent case stays silent beside a stray user or local declaration (decision 0051)", () => {
+  onlyCatalogueOff();
+  for (const decl of [userDecl, localDecl]) {
+    decl("v0.11.0");
+    try {
+      assert.equal(run(), "");
+    } finally {
+      decl(null);
+    }
+  }
+});
+
+test("the running plugin is the locked release but an install is wrong or missing: the line prints with the full route (decision 0051)", () => {
+  onlyCatalogueOff();
+  installed("0.0.1", POCOCK.version);
+  assert.match(run(), new RegExp(`${esc("zdd@zero-drift-docs")} expected ${esc(RUNNING)}, found 0\\.0\\.1\\. Fix, from this repo's folder: ${CMD}${MOVE(`v${RUNNING}`)}${UPDATES}`));
+  installed(RUNNING, "0.0.1");
+  assert.match(run(), new RegExp(`the catalogue on this machine is at v0\\.11\\.0.*${esc("mattpocock-skills@zero-drift-docs")} expected ${esc(POCOCK.version)}, found 0\\.0\\.1`));
+  installed(RUNNING, null);
+  assert.match(run(), /mattpocock-skills@zero-drift-docs expected [^,]+, not installed for this project/);
 });
 
 test("a machine that never fetched the catalogue gets the same route: the add declares it at the lock (0.14.1)", () => {
