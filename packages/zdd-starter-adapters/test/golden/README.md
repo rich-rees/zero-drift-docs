@@ -82,6 +82,10 @@ blessing-index byte moved; the FastAPI goldens did not move. Run from
 `packages/zdd-starter-adapters` with the starters placed in a scratch copy
 as `copyFixture` places them (`test/starters.mjs`), the engine's bin at
 `../zdd-engine/bin/zdd-engine.mjs`.
+ZDD-13 (0.15.0) regenerated the full-page human-index golden for viz.js's
+aliased glossary titles (its diff is viz.js's own), and one line in each agent
+index: "Generated … from the feature map" (decision 0053). No graph, metadata,
+blessing-index or BUNDLE byte moved.
 
 ## Regenerating
 
