@@ -683,20 +683,44 @@
   const docsBack = document.getElementById("docs-back");
   const docsFilter = document.getElementById("docs-filter");
 
+  // Where a glossary entry's colon is: straight after its bold name, or after
+  // one bracketed part on the same line, which may hold links. The engine
+  // reads the same shapes (lib/glossary.mjs). Null when it is no entry.
+  function termColon(strong) {
+    let node = strong.nextSibling;
+    if (!node || node.nodeType !== 3) return null;
+    if (node.nodeValue.startsWith(":")) return { node, at: 0 };
+    if (!/^[ \t]*\(/.test(node.nodeValue)) return null;
+    let depth = 0;
+    for (; node; node = node.nextSibling) {
+      const text = node.nodeType === 3 ? node.nodeValue : node.textContent;
+      for (let i = 0; i < text.length; i++) {
+        if (text[i] === "\n") return null;
+        if (text[i] === "(") depth++;
+        else if (text[i] === ")" && --depth === 0) {
+          return node.nodeType === 3 && text[i + 1] === ":" ? { node, at: i + 1 } : null;
+        }
+      }
+    }
+    return null;
+  }
+
   function renderDocMarkdown(md, baseDir, opts = {}, target = docsBody) {
     // safeMarked, never marked.parse: store text is source-derived (CR-007).
     target.innerHTML = safeMarked.parse(md || "");
-    // Glossary entries are `**Term**: description` paragraphs — promote the
-    // defined term to a block title (underlined via .term) so it reads apart
-    // from bold cross-references inside descriptions.
+    // Glossary entries are `**Term**: description` paragraphs, with or
+    // without aliases in brackets before the colon — promote the defined term
+    // to a block title (underlined via .term) so it reads apart from bold
+    // cross-references inside descriptions. The aliases stay as written.
     if (opts.terms) {
       target.querySelectorAll("p").forEach((p) => {
         const first = p.firstChild;
         if (!first || first.nodeType !== 1 || first.tagName !== "STRONG") return;
-        const next = first.nextSibling;
-        if (!next || next.nodeType !== 3 || !next.nodeValue.startsWith(":")) return;
+        const colon = termColon(first);
+        if (!colon) return;
         first.classList.add("term");
-        next.nodeValue = next.nodeValue.replace(/^:\s*/, "");
+        const { node, at } = colon;
+        node.nodeValue = node.nodeValue.slice(0, at) + node.nodeValue.slice(at).replace(/^:\s*/, at ? " " : "");
         if (CHANGED_TERMS.has(first.textContent)) {
           p.classList.add("changed-entry");
           first.after(changedBadge("updated"));

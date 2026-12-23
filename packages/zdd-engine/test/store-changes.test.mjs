@@ -38,6 +38,40 @@ test("parseGlossaryTerms ignores bold cross-references mid-line", () => {
   ]);
 });
 
+// 0.15.0: an entry with aliases before the colon was no term, so its lines
+// were credited to the last plain term above it.
+const ALIASED = [
+  "**Reference**: the number a partner gives.", // 1
+  "", // 2
+  "**Order form** (alias partner order form; [ADR-0002](adr/0002-x.md)): a document.", // 3
+  "Asked for first.", // 4
+  "", // 5
+  "**Fixed Route** (aliases fixed lane, milk round):", // 6
+  "One journey every week.", // 7
+  "Dated.", // 8
+].join("\n");
+
+test("parseGlossaryTerms reads an entry with aliases, a link among them, and leaves a bracket that never closes or has no colon", () => {
+  assert.deepEqual(parseGlossaryTerms(ALIASED), [
+    { term: "Reference", line: 1 },
+    { term: "Order form", line: 3 },
+    { term: "Fixed Route", line: 6 },
+  ]);
+  assert.deepEqual(parseGlossaryTerms("**A** (b: c\n**D** (e) f: g\n**H** (i) : j"), []);
+});
+
+test("changedTerms: an edit to an aliased entry names it, never the plain term above", () => {
+  assert.deepEqual(changedTerms(ALIASED, ALIASED, "@@ -4 +4 @@"), ["Order form"]);
+  assert.deepEqual(changedTerms(ALIASED, ALIASED, "@@ -7 +7 @@"), ["Fixed Route"]);
+  assert.deepEqual(changedTerms(ALIASED, ALIASED, "@@ -1 +1 @@"), ["Reference"]);
+});
+
+test("changedTerms: a deletion inside an aliased entry names it; deleting the whole entry names nothing", () => {
+  const lines = ALIASED.split("\n");
+  assert.deepEqual(changedTerms(ALIASED, lines.slice(0, 7).join("\n"), "@@ -8 +7,0 @@"), ["Fixed Route"]);
+  assert.deepEqual(changedTerms(ALIASED, [...lines.slice(0, 2), ...lines.slice(5)].join("\n"), "@@ -3,3 +2,0 @@"), []);
+});
+
 test("diffRanges parses both sides of -U0 hunk headers", () => {
   const diff = [
     "@@ -5,2 +5,3 @@",

@@ -15,7 +15,8 @@ version live; this file is the compact form ZDD carries so it stands alone.)*
 
 ## Glossary entries
 
-Format: one paragraph per term, `**Term**: definition.`
+Format: one paragraph per term, `**Term**: definition.` Other names for it go
+in brackets before the colon: `**Term** (aliases a, b): definition.`
 
 - **Canonical, not descriptive.** Each term has exactly one home; the glossary
   wins over any other document when they disagree.

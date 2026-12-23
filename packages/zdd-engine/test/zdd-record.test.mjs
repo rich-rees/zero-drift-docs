@@ -170,3 +170,10 @@ test("namesIn: ADR numbers from valid lines only; a matcher is whole-word, case-
 test("glossaryTerms: every **Term**: opener, in order, deduped", () => {
   assert.deepEqual(glossaryTerms("# G\n\n**Thing**: a thing.\n\n**Audit trail** — the log.\n\n**Thing**: again.\nnot **bold** inline\n"), ["Thing", "Audit trail"]);
 });
+
+test("glossaryTerms: an entry written with aliases is a term, links and all (0.15.0)", () => {
+  assert.deepEqual(
+    glossaryTerms("**Fixed Route** (aliases fixed lane, milk round): a run.\n**Booking process** (alias template; [ADR-0092](adr/0092-x.md)): steps.\n**Hub** (alias depot) — a place.\n**Note** (an aside) with no separator\n**Open** (never closed: text\n"),
+    ["Fixed Route", "Booking process", "Hub"],
+  );
+});
