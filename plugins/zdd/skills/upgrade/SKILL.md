@@ -691,7 +691,7 @@ category: https://github.com/rich-rees/zero-drift-docs/discussions (decision 004
   `bootstrap.mjs gaps --forget=<id>`, in the same PR.
 - **The pin-move route re-points the catalogue** (decision 0050). The
   catalogue is one per machine, shared by every repo on it, and a restart
-  does not move it once another repo has set it. The session-start line,
+  may not move it once another repo has set it. The session-start line,
   `release-status` and this skill's `next:` note now name one command,
   `bootstrap.mjs move-machine`: it runs `claude plugin marketplace add
   "rich-rees/zero-drift-docs#<tag>" --scope project`, then `relock` (that
